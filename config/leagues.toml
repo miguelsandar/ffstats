@@ -1,0 +1,113 @@
+# Registro de ligas de FFStats.
+#
+# Cada liga lleva su identificador en cada fuente de datos. Si una fuente no
+# cubre la liga, el campo se omite. Añadir una liga nueva = añadir un bloque.
+#
+# tier 1 = las 5 grandes (MVP)
+# tier 2 = ampliación (se activa cuando la fuente principal lo permita)
+#
+# Los ids de API-Football y StatsBomb se comprueban con los scripts de
+# scripts/spikes/ antes de darlos por buenos.
+
+[[league]]
+key = "ESP1"
+name = "LaLiga"
+country = "España"
+tier = 1
+transfermarkt = "ES1"
+api_football = 140
+espn = "esp.1"
+understat = "La_liga"
+xgtables = "la-liga"
+statsbomb = 11
+
+[[league]]
+key = "ENG1"
+name = "Premier League"
+country = "Inglaterra"
+tier = 1
+transfermarkt = "GB1"
+api_football = 39
+espn = "eng.1"
+understat = "EPL"
+xgtables = "epl"
+statsbomb = 2
+
+[[league]]
+key = "ITA1"
+name = "Serie A"
+country = "Italia"
+tier = 1
+transfermarkt = "IT1"
+api_football = 135
+espn = "ita.1"
+understat = "Serie_A"
+xgtables = "serie-a"
+statsbomb = 12
+
+[[league]]
+key = "GER1"
+name = "Bundesliga"
+country = "Alemania"
+tier = 1
+transfermarkt = "L1"
+api_football = 78
+espn = "ger.1"
+understat = "Bundesliga"
+xgtables = "bundesliga"
+statsbomb = 9
+
+[[league]]
+key = "FRA1"
+name = "Ligue 1"
+country = "Francia"
+tier = 1
+transfermarkt = "FR1"
+api_football = 61
+espn = "fra.1"
+understat = "Ligue_1"
+xgtables = "ligue-1"
+statsbomb = 7
+
+[[league]]
+key = "ESP2"
+name = "LaLiga Hypermotion"
+country = "España"
+tier = 2
+api_football = 141
+espn = "esp.2"
+
+[[league]]
+key = "ENG2"
+name = "Championship"
+country = "Inglaterra"
+tier = 2
+api_football = 40
+espn = "eng.2"
+
+[[league]]
+key = "POR1"
+name = "Liga Portugal"
+country = "Portugal"
+tier = 2
+transfermarkt = "PO1"
+api_football = 94
+espn = "por.1"
+
+[[league]]
+key = "NED1"
+name = "Eredivisie"
+country = "Países Bajos"
+tier = 2
+transfermarkt = "NL1"
+api_football = 88
+espn = "ned.1"
+
+[[league]]
+key = "BEL1"
+name = "Jupiler Pro League"
+country = "Bélgica"
+tier = 2
+transfermarkt = "BE1"
+api_football = 144
+espn = "bel.1"
