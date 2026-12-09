@@ -1,0 +1,22 @@
+select
+    player_id                                   as tm_player_id,
+    name                                        as player_name,
+    first_name,
+    last_name,
+    cast(date_of_birth as date)                 as date_of_birth,
+    country_of_citizenship                      as nationality,
+    country_of_birth,
+    position                                    as tm_position,
+    sub_position                                as tm_sub_position,
+    foot,
+    height_in_cm                                as height_cm,
+    current_club_id,
+    current_club_name,
+    current_club_domestic_competition_id        as current_competition_id,
+    market_value_in_eur                         as market_value_eur,
+    highest_market_value_in_eur                 as highest_market_value_eur,
+    cast(contract_expiration_date as date)      as contract_expires_on,
+    last_season,
+    image_url,
+    url                                         as tm_url
+from {{ source('transfermarkt', 'players') }}

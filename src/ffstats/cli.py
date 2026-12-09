@@ -5,16 +5,19 @@ Ejemplos:
     uv run ffstats ingest transfermarkt
     uv run ffstats silver all
     uv run ffstats crosswalk                # cruce de ids Understat ↔ Transfermarkt
-    uv run ffstats run                      # ingest + silver + crosswalk
+    uv run ffstats gold                     # modelo en estrella con dbt + tests
+    uv run ffstats gold --select dim_player+  # solo un modelo y lo que depende de él
+    uv run ffstats run                      # ingest + silver + crosswalk + gold
 """
 
 from __future__ import annotations
 
 import argparse
 
-from ffstats import crosswalk
+from ffstats import crosswalk, gold
 from ffstats.config import load_leagues
 from ffstats.net import make_client
+from ffstats.silver import config as config_silver
 from ffstats.silver import transfermarkt as tm_silver
 from ffstats.silver import xgtables as xgt_silver
 from ffstats.sources import transfermarkt as tm_source
@@ -36,6 +39,8 @@ def ingest(source: str) -> None:
 
 
 def silver(source: str) -> None:
+    print("== Silver config (registro de ligas)")
+    config_silver.build()
     if source in ("xgtables", "all"):
         print("== Silver xGTables")
         xgt_silver.build_archive()
@@ -52,7 +57,9 @@ def main(argv: list[str] | None = None) -> None:
         p = sub.add_parser(name, help=help_)
         p.add_argument("source", choices=(*SOURCES, "all"))
     sub.add_parser("crosswalk", help="cruce de ids entre fuentes")
-    sub.add_parser("run", help="ingest + silver + crosswalk")
+    p = sub.add_parser("gold", help="silver → modelo en estrella (dbt) y tests de calidad")
+    p.add_argument("--select", help="selector de dbt, p. ej. 'fct_shot' o 'dim_player+'")
+    sub.add_parser("run", help="ingest + silver + crosswalk + gold")
     args = parser.parse_args(argv)
 
     if args.command == "ingest":
@@ -62,11 +69,16 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "crosswalk":
         print("== Cruce de identidades")
         crosswalk.build()
+    elif args.command == "gold":
+        print("== Gold (dbt)")
+        gold.build(args.select)
     else:
         ingest("all")
         silver("all")
         print("== Cruce de identidades")
         crosswalk.build()
+        print("== Gold (dbt)")
+        gold.build()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+# El CLI (`uv run ffstats gold`) fija FFSTATS_DATA_DIR con la ruta absoluta de data/.
+# Si se lanza dbt a mano desde transform/, el valor por defecto ../data también funciona.
+ffstats:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('FFSTATS_DATA_DIR', '../data') }}/gold/ffstats.duckdb"
+      schema: main
+      threads: 4

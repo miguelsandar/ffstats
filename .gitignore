@@ -18,3 +18,10 @@ data/
 .DS_Store
 .idea/
 .vscode/
+
+# dbt
+transform/target/
+transform/logs/
+transform/dbt_packages/
+transform/.user.yml
+logs/

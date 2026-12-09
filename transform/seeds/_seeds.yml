@@ -1,0 +1,43 @@
+version: 2
+
+seeds:
+  - name: understat_positions
+    description: >
+      Posición de Understat en cada partido → grupo posicional del proyecto
+      (POR, DFC, LAT, MC, EXT, DC). Dos decisiones salen de los datos, no de la intuición:
+      DML/DMR son carrileros (Dimarco, Lazzari, Dumfries…) y van a LAT; FWL/FWR siempre
+      aparecen junto a exactamente un FW, es decir, son los extremos de un tridente
+      (Salah, Saka, Vinícius…) y van a EXT. El test assert_fwl_fwr_imply_front_three
+      vigila que esa premisa siga cumpliéndose.
+    config:
+      column_types:
+        position_code: varchar
+        position_group: varchar
+        line: varchar
+        description: varchar
+    columns:
+      - name: position_code
+        data_tests: [unique, not_null]
+      - name: position_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [POR, DFC, LAT, MC, EXT, DC]
+
+  - name: tm_positions
+    description: >
+      Subposición de Transfermarkt → grupo posicional. Solo se usa como respaldo
+      cuando un jugador no ha sido titular en la temporada (Understat no le da posición).
+    config:
+      column_types:
+        tm_sub_position: varchar
+        position_group: varchar
+    columns:
+      - name: tm_sub_position
+        data_tests: [unique, not_null]
+      - name: position_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [POR, DFC, LAT, MC, EXT, DC]

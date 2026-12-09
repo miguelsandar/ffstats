@@ -1,0 +1,18 @@
+position_code,position_group,line,description
+GK,POR,portero,Portero
+DC,DFC,defensa,Defensa central
+DL,LAT,defensa,Lateral izquierdo
+DR,LAT,defensa,Lateral derecho
+DML,LAT,defensa,Carrilero izquierdo
+DMR,LAT,defensa,Carrilero derecho
+DMC,MC,medio,Mediocentro defensivo
+MC,MC,medio,Mediocentro
+AMC,MC,medio,Mediapunta
+ML,EXT,medio,Interior/extremo izquierdo
+MR,EXT,medio,Interior/extremo derecho
+AML,EXT,ataque,Extremo izquierdo
+AMR,EXT,ataque,Extremo derecho
+FW,DC,ataque,Delantero centro
+FWL,EXT,ataque,Extremo izquierdo de un tridente (siempre junto a un FW)
+FWR,EXT,ataque,Extremo derecho de un tridente (siempre junto a un FW)
+Sub,,suplente,Entra desde el banquillo (sin posición asignada)

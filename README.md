@@ -7,6 +7,7 @@ Proyecto personal y no comercial.
 - Resultado de la prueba de fuentes de datos (fase 0): [docs/fase0-fuentes.md](docs/fase0-fuentes.md)
 - Definiciones matemáticas y validación: [docs/metodologia.md](docs/metodologia.md)
 - Cruce de identidades entre fuentes: [docs/cruce-identidades.md](docs/cruce-identidades.md)
+- Arquitectura bronze/silver/gold y modelo en estrella: [docs/arquitectura-datos.md](docs/arquitectura-datos.md)
 
 ## Puesta en marcha
 
@@ -21,20 +22,23 @@ uv run ruff check .     # estilo y errores
 ## Pipeline
 
 ```bash
-uv run ffstats run                    # descarga todo a bronze y genera silver (Parquet)
+uv run ffstats run                    # todo: bronze → silver → cruce → gold
 uv run ffstats ingest xgtables        # solo descarga (xgtables | transfermarkt | all)
 uv run ffstats silver all             # solo bronze → silver
 uv run ffstats crosswalk              # cruce de ids Understat ↔ Transfermarkt
+uv run ffstats gold                   # silver → modelo en estrella (dbt) + 109 tests de calidad
 ```
 
 - `data/bronze/`: ficheros tal cual llegan, guardados por fecha de extracción. El archivo de Understat se baja una sola vez porque ya no cambia.
-- `data/silver/`: tablas Parquet limpias, una por tipo y fuente.
+- `data/silver/`: tablas Parquet limpias, una por tipo y fuente, más el cruce de ids.
+- `data/gold/ffstats.duckdb`: esquema en estrella (`dim_*`, `fct_*`) y tablas para la web (`mart_*`), en el esquema `gold`.
 
 ## Estructura
 
 ```
 config/leagues.toml   registro de ligas con su id en cada fuente
-src/ffstats/          código del pipeline (paquete Python)
+src/ffstats/          código del pipeline (paquete Python): ingesta, silver y cruce
+transform/            proyecto dbt (capa gold): modelos SQL, seeds y tests de calidad
 scripts/spikes/       pruebas de fuentes de la fase 0
 tests/                tests
 docs/                 documentación y decisiones

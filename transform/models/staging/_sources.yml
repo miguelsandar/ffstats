@@ -1,0 +1,42 @@
+version: 2
+
+# Las fuentes de dbt son los Parquet de la capa silver. DuckDB los lee en su sitio
+# (external_location), sin copiarlos: {name} es el nombre de cada tabla.
+
+sources:
+  - name: understat
+    description: Archivo de Understat vía xGTables.io, temporadas 2017/18 a 2025/26.
+    config:
+      external_location: "{{ env_var('FFSTATS_DATA_DIR', '../data') }}/silver/xgtables/understat_{name}.parquet"
+    tables:
+      - name: appearances
+        description: Una fila por jugador y partido (xG, xA, minutos, posición).
+      - name: shots
+        description: Una fila por tiro, con coordenadas y xG de Understat.
+      - name: fixtures
+        description: Una fila por partido, con marcador y xG de cada equipo.
+
+  - name: transfermarkt
+    description: Dataset de Transfermarkt (dcaribou, CC0), congelado el 6 de julio de 2026.
+    config:
+      external_location: "{{ env_var('FFSTATS_DATA_DIR', '../data') }}/silver/transfermarkt/{name}.parquet"
+    tables:
+      - name: players
+      - name: clubs
+      - name: player_valuations
+
+  - name: crosswalk
+    description: Equivalencias Understat ↔ Transfermarkt (ver docs/cruce-identidades.md).
+    config:
+      external_location: "{{ env_var('FFSTATS_DATA_DIR', '../data') }}/silver/crosswalk/{name}.parquet"
+    tables:
+      - name: players
+      - name: games
+      - name: clubs
+
+  - name: config
+    description: Registro de ligas del proyecto (config/leagues.toml exportado a Parquet).
+    config:
+      external_location: "{{ env_var('FFSTATS_DATA_DIR', '../data') }}/silver/config/{name}.parquet"
+    tables:
+      - name: leagues

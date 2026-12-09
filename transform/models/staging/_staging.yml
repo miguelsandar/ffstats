@@ -1,0 +1,86 @@
+version: 2
+
+# Staging: una vista por tabla de silver. Solo renombra, tipa y deriva columnas
+# triviales; no une tablas ni cambia el grano.
+
+models:
+  - name: stg_understat__appearances
+    columns:
+      - name: fixture_id
+        data_tests: [not_null]
+      - name: understat_player_id
+        data_tests: [not_null]
+      - name: side
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [h, a]
+      - name: position_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('understat_positions')
+                field: position_code
+
+  - name: stg_understat__shots
+    columns:
+      - name: shot_id
+        data_tests: [unique, not_null]
+      - name: situation
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [OpenPlay, FromCorner, SetPiece, DirectFreekick, Penalty]
+      - name: xg
+        data_tests: [not_null]
+
+  - name: stg_understat__fixtures
+    columns:
+      - name: fixture_id
+        data_tests: [unique, not_null]
+      - name: match_date
+        data_tests: [not_null]
+
+  - name: stg_tm__players
+    columns:
+      - name: tm_player_id
+        data_tests: [unique, not_null]
+
+  - name: stg_tm__clubs
+    columns:
+      - name: club_id
+        data_tests: [unique, not_null]
+
+  - name: stg_tm__valuations
+    columns:
+      - name: tm_player_id
+        data_tests: [not_null]
+      - name: valued_on
+        data_tests: [not_null]
+
+  - name: stg_crosswalk__players
+    columns:
+      - name: understat_player_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ok, pocos_partidos, duplicado_understat, dudoso, conflicto]
+
+  - name: stg_crosswalk__games
+    columns:
+      - name: fixture_id
+        data_tests: [unique, not_null]
+      - name: tm_game_id
+        data_tests: [unique, not_null]
+
+  - name: stg_crosswalk__clubs
+    columns:
+      - name: club_id
+        data_tests: [not_null]
+
+  - name: stg_config__leagues
+    columns:
+      - name: league_key
+        data_tests: [unique, not_null]

@@ -1,0 +1,31 @@
+name: ffstats
+version: "0.1.0"
+config-version: 2
+profile: ffstats
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  first_season: 2017      # primera temporada del archivo de Understat (2017/18)
+  reference_season: 2025  # última temporada completa con xG de Understat (2025/26)
+  current_season: 2026    # temporada en curso (2026/27)
+
+models:
+  ffstats:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: gold
+      +materialized: table
+
+seeds:
+  ffstats:
+    +schema: staging

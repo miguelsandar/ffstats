@@ -7,6 +7,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
+TRANSFORM_DIR = REPO_ROOT / "transform"  # proyecto dbt (capa gold)
 
 
 def bronze_dir(source: str, day: date | None = None) -> Path:
@@ -36,6 +37,13 @@ def latest_bronze(source: str) -> Path:
             f"No hay datos en bronze para '{source}'. Ejecuta antes la ingesta."
         )
     return days[-1]
+
+
+def gold_db() -> Path:
+    """Base de datos DuckDB con el modelo en estrella (la genera dbt)."""
+    path = DATA_DIR / "gold" / "ffstats.duckdb"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
 
 
 def spike_dir() -> Path:

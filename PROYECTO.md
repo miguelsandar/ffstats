@@ -115,16 +115,24 @@ Para comprobarlo con datos, la fase 5 incluye un benchmark: el mismo cálculo co
 
 ## 6. Modelo de datos (capa gold)
 
-El diseño se basa en lo visto en Almacenes y Minería de Datos: esquema en estrella, SCD tipo 2 y agregaciones OLAP. Se implementa con herramientas actuales en lugar de Pentaho y Mondrian.
+El diseño se basa en lo visto en Almacenes y Minería de Datos: esquema en estrella, SCD tipo 2 y agregaciones OLAP. Se implementa con herramientas actuales (dbt + DuckDB) en lugar de Pentaho y Mondrian. Detalle, diagrama, tests y validación en [docs/arquitectura-datos.md](docs/arquitectura-datos.md).
 
-- `dim_player` como **SCD tipo 2**: club, posición y tramo de valor cambian con el tiempo, y se guarda el histórico. Por ejemplo, "¿qué valía y dónde jugaba cuando hizo esa temporada?".
-- `dim_team`, `dim_competition`, `dim_season`, `dim_date`.
-- `fct_player_match`: grano jugador × partido (minutos, goles, asistencias, tarjetas), de Transfermarkt.
-- `fct_player_season`: grano jugador × equipo × competición × temporada, uniendo Understat/xGTables, ESPN y (si se confirma) API-Football.
-- `fct_shot`: un tiro por fila con coordenadas y xG de Understat (405.000 filas).
-- `fct_market_value`: jugador × fecha.
-- `fct_event` (laboratorio): un evento de StatsBomb por fila, con coordenadas.
-- *Marts* para la web: `mart_player_profile` (tabla ancha con métricas por 90 y percentiles por posición), `mart_similarity` (vecinos más cercanos de cada jugador), `mart_roles` (probabilidad de cada rol).
+Implementado (fase 1):
+
+- `dim_player`: un jugador por `player_key` (`tm-<id>` si el cruce con Transfermarkt está aceptado, `us-<id>` si no).
+- `dim_player_history`: **SCD tipo 2** con club y valor de mercado en cada revisión de Transfermarkt. Responde a "¿qué valía y dónde jugaba cuando hizo esa temporada?".
+- `dim_club`, `dim_league`, `dim_season`.
+- `fct_player_match`: grano jugador × partido, de Understat (minutos, posición, goles, xG, npxG, xA, xGChain, xGBuildup).
+- `fct_team_match`: grano equipo × partido (goles, puntos, xG a favor y en contra).
+- `fct_shot`: un tiro por fila con coordenadas, distancia y ángulo, y xG de Understat (404.000 filas, sin autogoles).
+- `fct_player_season`: grano jugador × temporada × liga × club, con el grupo posicional de la temporada.
+- `mart_player_season_stats`: tabla ancha para la web con métricas por 90 y valor de mercado al cierre de la temporada.
+
+Pendiente en fases posteriores:
+
+- Hechos de ESPN (2026/27) y, si se confirma, de API-Football.
+- `fct_event` (laboratorio StatsBomb).
+- Marts de modelado: `mart_player_profile` (percentiles por posición con contracción bayesiana), `mart_similarity` (vecinos más cercanos) y `mart_roles` (probabilidad de cada rol).
 
 **Cruce de identidades entre fuentes (entity resolution):** el mismo jugador tiene un id distinto en Transfermarkt, Understat, Sportmonks (xGTables 2026/27), ESPN, API-Football y StatsBomb. Se cruzan con el nombre normalizado y comparación aproximada, el equipo, la temporada y la fecha de nacimiento cuando existe. Los casos dudosos van a una tabla de revisión manual. Es uno de los problemas más reales y más valorados de la ingeniería de datos.
 
@@ -193,7 +201,7 @@ El calendario es orientativo: inicio en diciembre de 2026, retraso previsto por 
 | Fase | Semanas | Entregable | Aprendes |
 |---|---|---|---|
 | **0. Base y prueba de fuentes** | 1-2 | ✅ Repo con uv/ruff/pytest/CI y registro de ligas. ✅ Prueba de 6 fuentes ([resultados](docs/fase0-fuentes.md)). ✅ API-Football probado (gratis solo de 2022 a 2024). ✅ [Metodología matemática](docs/metodologia.md). Pendiente: cuaderno exploratorio | Configuración profesional, evaluación de fuentes |
-| **1. Pipeline** | 3-6 | ✅ Ingesta a bronze y silver (Parquet) de xGTables y Transfermarkt con `uv run ffstats run`. ✅ [Cruce de identidades](docs/cruce-identidades.md) Understat ↔ Transfermarkt (99,96 % de los minutos, validado con goles al 99,5 %). Pendiente: modelos dbt con tests (gold), `dim_player` SCD2, ESPN | Ingeniería de datos, modelado dimensional, calidad |
+| **1. Pipeline** | 3-6 | ✅ Ingesta a bronze y silver (Parquet) de xGTables y Transfermarkt con `uv run ffstats run`. ✅ [Cruce de identidades](docs/cruce-identidades.md) Understat ↔ Transfermarkt (99,96 % de los minutos, validado con goles al 99,5 %). ✅ [Capa gold con dbt](docs/arquitectura-datos.md): esquema en estrella, `dim_player_history` SCD2 y 109 tests de calidad (npxG validado contra Understat: correlación 1,000). Pendiente: ESPN y cruce de ids de Sportmonks (2026/27) | Ingeniería de datos, modelado dimensional, calidad |
 | **2. MVP web** | 7-10 | Buscador, ficha, comparador y dispersión **publicados**. Actualización semanal con GitHub Actions. Amigos usándola | Next.js, TypeScript, visualización, despliegue, CI/CD |
 | **3. ML: roles y similitud** | 11-14 | GMM por posición validado por amigos, buscador de similares en la web | ML no supervisado, evaluación con expertos |
 | **4. Juegos** | 15-16 | Adivina el jugador (estático) y Duelos (Supabase + Elo) | Autenticación, Postgres gestionado, producto |

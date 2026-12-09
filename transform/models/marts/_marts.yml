@@ -1,0 +1,147 @@
+version: 2
+
+# Capa gold: esquema en estrella (Kimball). Dimensiones dim_*, hechos fct_* y
+# tablas anchas mart_* listas para consumir.
+
+models:
+  # ---------------------------------------------------------------- dimensiones
+  - name: dim_league
+    description: Ligas del proyecto (config/leagues.toml), con sus ids en cada fuente.
+    columns:
+      - name: league_key
+        data_tests: [unique, not_null]
+      - name: tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+
+  - name: dim_season
+    description: Temporadas 2017/18 a 2026/27. season = año de inicio.
+    columns:
+      - name: season
+        data_tests: [unique, not_null]
+
+  - name: dim_club
+    description: Clubes de Transfermarkt; club_name es el nombre corto de Understat si existe.
+    columns:
+      - name: club_id
+        data_tests: [unique, not_null]
+
+  - name: dim_player
+    description: >
+      Una fila por jugador. player_key es 'tm-<id>' si el cruce con Transfermarkt
+      está aceptado y 'us-<id>' si no. understat_player_ids lista los ids de Understat
+      que apuntan a esa persona (más de uno en los duplicados de Understat).
+    columns:
+      - name: player_key
+        data_tests: [unique, not_null]
+      - name: tm_player_id
+        data_tests: [unique]
+      - name: player_name
+        data_tests: [not_null]
+      - name: crosswalk_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ok, pocos_partidos, duplicado_understat, dudoso, conflicto, sin_cruce]
+
+  - name: dim_player_history
+    description: >
+      SCD tipo 2 del jugador: club y valor de mercado en cada revisión de
+      Transfermarkt. Intervalos semiabiertos [valid_from, valid_to).
+    columns:
+      - name: player_version_key
+        data_tests: [unique, not_null]
+      - name: player_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_key
+
+  # --------------------------------------------------------------------- hechos
+  - name: fct_team_match
+    description: Grano partido × equipo, con goles, puntos y xG a favor y en contra.
+    columns:
+      - name: team_match_key
+        data_tests: [unique, not_null]
+      - name: club_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_club')
+                field: club_id
+      - name: league_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_league')
+                field: league_key
+
+  - name: fct_player_match
+    description: Grano jugador × partido. npxG y goles sin penalti derivados de los tiros.
+    columns:
+      - name: player_match_key
+        data_tests: [unique, not_null]
+      - name: player_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_key
+      - name: club_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_club')
+                field: club_id
+      - name: season
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_season')
+                field: season
+      - name: minutes
+        data_tests: [not_null]
+
+  - name: fct_shot
+    description: Grano tiro (sin autogoles), con distancia y ángulo en metros y grados.
+    columns:
+      - name: shot_id
+        data_tests: [unique, not_null]
+      - name: player_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_key
+      - name: club_id
+        data_tests: [not_null]
+
+  - name: fct_player_season
+    description: Grano jugador × temporada × liga × club, agregado desde fct_player_match.
+    columns:
+      - name: player_season_key
+        data_tests: [unique, not_null]
+      - name: position_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [POR, DFC, LAT, MC, EXT, DC]
+
+  # ---------------------------------------------------------------------- marts
+  - name: mart_player_season_stats
+    description: >
+      Tabla ancha para la web: jugador × temporada × club con datos descriptivos,
+      métricas por 90 (brutas) y valor de mercado al cierre de la temporada.
+    columns:
+      - name: player_season_key
+        data_tests: [unique, not_null]
+      - name: player_name
+        data_tests: [not_null]

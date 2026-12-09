@@ -1,0 +1,25 @@
+-- Una fila por jugador y partido. "Sub" significa que entró desde el banquillo.
+select
+    fixture_id,
+    understat_id        as understat_match_id,
+    player_id           as understat_player_id,
+    competition         as league_slug,
+    season,
+    side,
+    player              as player_name,
+    position            as position_code,
+    position <> 'Sub'   as is_starter,
+    position_order,
+    minutes,
+    goals,
+    own_goals,
+    shots,
+    key_passes,
+    assists,
+    xg,
+    xa,
+    xg_chain,
+    xg_buildup,
+    yellow              as yellow_cards,
+    red                 as red_cards
+from {{ source('understat', 'appearances') }}
