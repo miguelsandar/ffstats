@@ -1,9 +1,13 @@
--- Tabla ancha lista para la web y para el análisis: una fila por jugador × temporada
--- × club con datos descriptivos, métricas por 90 minutos y valor de mercado al cierre
+-- Tabla ancha para el análisis por club (la de la web, con todos los clubes sumados, es
+-- mart_player_season): una fila por jugador × temporada × club con datos descriptivos, métricas por 90 minutos y valor de mercado al cierre
 -- de la temporada (consulta point-in-time sobre la SCD2).
 --
--- Las tasas por 90 son brutas. La contracción bayesiana para jugadores con pocos
--- minutos se aplica en la fase de modelado (docs/metodologia.md), no aquí.
+-- Temporadas 2017/18 a 2025/26 con datos de Understat (xG) y temporada en curso con
+-- datos de ESPN (sin xG): stats_source lo indica. En la temporada en curso, el valor de
+-- mercado es el último conocido (Transfermarkt está congelado desde julio de 2026).
+--
+-- Las tasas por 90 son brutas. Las contraídas (docs/metodologia.md, sección 2) están en
+-- fct_player_season_metric.
 with season_value as (
     select
         f.player_season_key,
@@ -23,6 +27,7 @@ select
     p.player_name,
     f.season,
     s.season_label,
+    f.stats_source,
     f.league_key,
     l.league_name,
     f.club_id,
@@ -53,8 +58,15 @@ select
     f.xg_buildup,
     f.yellow_cards,
     f.red_cards,
-    {%- for m in ['goals', 'np_goals', 'assists', 'shots', 'np_shots', 'key_passes',
-                  'xg', 'npxg', 'xa', 'xg_chain', 'xg_buildup'] %}
+    f.shots_on_target,
+    f.fouls_committed,
+    f.fouls_suffered,
+    f.offsides,
+    f.saves,
+    f.goals_conceded,
+    {%- for m in ['goals', 'np_goals', 'assists', 'shots', 'np_shots', 'shots_on_target',
+                  'key_passes', 'xg', 'npxg', 'xa', 'xg_chain', 'xg_buildup',
+                  'fouls_committed', 'fouls_suffered'] %}
     case when f.minutes > 0 then f.{{ m }} * 90.0 / f.minutes end as {{ m }}_p90,
     {%- endfor %}
     f.npxg / nullif(f.np_shots, 0)                  as npxg_per_shot,

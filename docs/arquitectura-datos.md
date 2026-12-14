@@ -60,15 +60,17 @@ Es la herramienta estándar del *analytics engineering*. Con `dbt-duckdb`, el al
 | Carpeta | Materialización | Qué hace |
 |---|---|---|
 | `models/staging/` (esquema `staging`) | Vistas | Una por tabla de silver: renombra, tipa y deriva columnas triviales (metros, ángulo de tiro, `is_penalty`). No une tablas ni cambia el grano |
-| `models/intermediate/` (esquema `intermediate`) | Vistas | Piezas reutilizables: `int_player_identity` (id de Understat → `player_key`) e `int_fixture_sides` (partido × lado → club) |
+| `models/intermediate/` (esquema `intermediate`) | Vistas | Piezas reutilizables: `int_player_identity` (id de Understat → `player_key`), `int_espn_player_identity` (id de ESPN → `player_key`), `int_fixture_sides` (partido × lado → club) e `int_player_match_all` (partidos de Understat y de ESPN juntos) |
 | `models/marts/` (esquema `gold`) | Tablas | El esquema en estrella y las tablas anchas |
-| `seeds/` | Tablas desde CSV | Reglas fijas versionadas: posición de Understat o de Transfermarkt → grupo posicional |
+| `seeds/` | Tablas desde CSV | Reglas fijas versionadas: posición de Understat, Transfermarkt o ESPN → grupo posicional |
 
 ### El esquema en estrella
 
 ```mermaid
 erDiagram
   dim_player ||--o{ fct_player_match : player_key
+  dim_player ||--o{ fct_player_match_espn : player_key
+  dim_player ||--o{ fct_player_season_sportmonks : player_key
   dim_player ||--o{ fct_shot : player_key
   dim_player ||--o{ fct_player_season : player_key
   dim_player ||--o{ dim_player_history : "SCD2"
@@ -81,23 +83,62 @@ erDiagram
 
 | Tabla | Grano (qué es una fila) | Filas |
 |---|---|---|
-| `dim_player` | Un jugador | 7.821 |
+| `dim_player` | Un jugador | 8.278 |
 | `dim_player_history` | Una versión del jugador (SCD2) | 169.497 |
-| `dim_club` | Un club de Transfermarkt | 796 |
+| `dim_club` | Un club de Transfermarkt | 800 |
 | `dim_league` | Una liga del registro | 10 |
 | `dim_season` | Una temporada (2017/18 a 2026/27) | 10 |
-| `fct_player_match` | Jugador × partido | 478.431 |
+| `fct_player_match` | Jugador × partido de Understat (2017/18 a 2025/26) | 478.431 |
+| `fct_player_match_espn` | Jugador × partido de ESPN (2026/27), sin xG | 20.569 |
 | `fct_shot` | Un tiro (sin autogoles) | 404.038 |
 | `fct_team_match` | Equipo × partido | 32.222 |
-| `fct_player_season` | Jugador × temporada × liga × club | 25.257 |
-| `mart_player_season_stats` | Igual que el anterior, con métricas por 90 y valor de mercado | 25.257 |
+| `fct_player_season` | Jugador × temporada × liga × club, de los dos hechos de partido | 27.626 |
+| `fct_player_season_sportmonks` | Jugador × club × fecha de la foto de Sportmonks | 2.346 |
+| `agg_player_season` | Jugador × temporada, con todos sus clubes sumados | 26.401 |
+| `metric_credibility` | Métrica × posición × fuente: cuánto hay que fiarse de cada métrica (κ) | 99 |
+| `fct_player_season_metric` | Jugador × temporada × métrica: tasa bruta, contraída, fiabilidad y percentiles | 283.758 |
+| `mart_player_season` | Igual que `agg_player_season`, con nombre, edad, clubes y valor: la tabla de la web | 26.401 |
+| `mart_player_season_stats` | Igual que `fct_player_season`, con métricas por 90 y valor de mercado, para análisis por club | 27.626 |
 
-**Clave de jugador.** `player_key` vale `tm-<id de Transfermarkt>` cuando el cruce está aceptado y `us-<id de Understat>` cuando no. Así, los duplicados de Understat (una persona con dos ids) quedan unidos en un solo jugador, y los casos dudosos no se mezclan con nadie.
+**Clave de jugador.** `player_key` vale `tm-<id de Transfermarkt>` cuando el cruce está aceptado y `us-<id de Understat>` o `es-<id de ESPN>` cuando no. Gracias a la clave común, un jugador de 2025/26 (Understat) y el mismo en 2026/27 (ESPN) son una sola fila de `dim_player`. Así, los duplicados de Understat (una persona con dos ids) quedan unidos en un solo jugador, y los casos dudosos no se mezclan con nadie.
 
 **Posición de cada temporada.** Para cada jugador, temporada y club se elige el grupo posicional (POR, DFC, LAT, MC, EXT, DC) con más minutos como titular y, dentro de él, el puesto concreto con más minutos. `position_share` guarda qué parte de esos minutos jugó en ese grupo. Si nunca fue titular, se usa la posición de Transfermarkt. Dos asignaciones del seed se decidieron con datos:
 
 - `DML`/`DMR` son carrileros (Dimarco, Lazzari, Dumfries…), así que van a LAT.
 - `FWL`/`FWR` siempre aparecen con exactamente un `FW` (6.133 de 6.133 alineaciones), es decir, son los extremos de un tridente (Salah, Saka, Vinícius…), así que van a EXT. Con este cambio, la proporción media de minutos en su grupo sube de 0,773 a 0,825 en EXT y de 0,892 a 0,907 en DC. El test `assert_fwl_fwr_imply_front_three` vigila que la premisa se siga cumpliendo.
+
+### Temporada en curso: un hecho conformado
+
+Understat cubre hasta 2025/26 y ESPN la 2026/27. Cada fuente tiene su propio hecho de partido, con su grano y sus columnas (ESPN no tiene xG; Understat no tiene faltas ni tiros a puerta). `fct_player_season` los une con `union all by name` en un solo hecho **conformado** (mismas dimensiones y mismas medidas donde existen) y anota de dónde sale cada fila en `stats_source` (`understat` o `espn`). Así la web consulta una sola tabla y sabe qué métricas tiene cada temporada.
+
+La foto de Sportmonks (2 de diciembre de 2026) es un hecho de **instantánea periódica** aparte, `fct_player_season_sportmonks`: su xG es de otro modelo y no se mezcla con el de Understat.
+
+**Posiciones de ESPN.** ESPN no da el puesto, sino la casilla dentro de la formación, y su significado depende de la formación, que ESPN también da (`4-2-3-1`). En un 4-2-3-1, `LM`/`RM` son el doble pivote; en un 4-4-2, los interiores de banda; con tres centrales, los carrileros. `fct_player_match_espn` lee las líneas de la formación:
+
+| Casilla | Regla |
+|---|---|
+| `LM`/`RM` | LAT con tres centrales; si no, MC si su línea (la primera de medios con 2 o más) es de 2-3 jugadores y EXT si es de 4-5 |
+| `SW` | MC si la segunda línea es de un jugador (3-1-4-2, 4-1-3-2); si no, DFC |
+| `CF-L`/`CF-R`, `LCF`/`RCF` | DC con dos puntas, EXT con tres (3-4-3), MC detrás de un único punta (3-4-2-1, 4-4-1-1) |
+| Resto | Grupo fijo del seed `espn_positions` |
+
+Cada regla sale de cruzar casilla y formación con la posición de Understat 2025/26 de los mismos jugadores (por ejemplo, en el 4-2-3-1 `LM` es MC en el 96 % de los casos). La prueba final compara el grupo principal de cada jugador en 2026/27 (ESPN) con el de 2025/26 (Understat): coincide en el **89,8 %** de 767 jugadores. Como referencia, Understat coincide consigo mismo entre 2024/25 y 2025/26 en el 89,2 %: lo que queda son cambios reales de puesto. Antes de usar la formación, la concordancia de los mediocentros era del 47 %.
+
+### De gold a la web: métricas y exportación
+
+**Una fila por jugador.** `fct_player_season` separa los clubes de un jugador (148 tuvieron más de uno en 2025/26). La web necesita verlo una vez, así que `agg_player_season` repite la misma agregación sin el club. Las dos tablas comparten la macro `player_season_ctes`, y un test comprueba que suman lo mismo.
+
+**Un catálogo de métricas.** El seed `metrics` es la única definición de cada métrica: numerador, exposición, posiciones a las que se aplica, si menos es mejor y sus textos. De él salen los cálculos y lo que enseña la web. Añadir una métrica es añadir una línea (y su columna en `int_player_season_metric`, si es nueva).
+
+**Formato largo.** `fct_player_season_metric` tiene una fila por métrica, no una columna. Así, la contracción y los percentiles ([metodología](metodologia.md#2-contracción-bayesiana-empírica-pocos-minutos)) se escriben una vez para las 19.
+
+**Exportación** (`uv run ffstats export`). La web será estática, así que lee JSON ya calculados de `data/web/`:
+
+| Fichero | Contenido | Tamaño |
+|---|---|---|
+| `meta.json` | Temporadas, ligas, posiciones y catálogo de métricas | 7 KB |
+| `players_2025.json`, `players_2026.json` | Todos los jugadores de la temporada, para buscador, comparador y dispersión | 1,7 y 1,1 MB (0,4 MB comprimido el de 2025) |
+| `players/<id>.json` | La ficha de cada jugador: todas sus temporadas y su valor de mercado | 3.336 ficheros, 9,2 MB en total |
 
 ### SCD tipo 2: `dim_player_history`
 
@@ -123,7 +164,7 @@ join dim_player_history h
 
 `mart_player_season_stats` la usa para el valor de mercado al cierre de cada temporada (30 de junio). Lo consigue el 99,9 % de las temporadas con al menos 450 minutos.
 
-### Tests de calidad (109 en cada build)
+### Tests de calidad (169 en cada build)
 
 - **Genéricos**, declarados en YAML: `unique` y `not_null` en todas las claves, `relationships` entre hechos y dimensiones (integridad referencial) y `accepted_values` en grupos posicionales, estados del cruce y situaciones de tiro.
 - **Singulares** (`transform/tests/`), que comprueban reglas del dominio:
@@ -136,6 +177,16 @@ join dim_player_history h
 | `assert_crosswalk_minutes_coverage` | Al menos el 99,9 % de los minutos tienen jugador cruzado con Transfermarkt |
 | `assert_non_penalty_metrics_consistent` | Quitar los penaltis nunca da más xG, goles o tiros que el total |
 | `assert_fwl_fwr_imply_front_three` | FWL/FWR solo aparecen junto a un único FW |
+| `assert_player_season_totals_match_clubs` | Juntar los clubes de un jugador no crea ni pierde minutos, goles o partidos |
+| `assert_keeper_goals_assigned` | Al menos el 99,9 % de los goles sin penalti encajados tienen portero asignado (hoy, todos menos 2) |
+| `assert_shrinkage_between_raw_and_mean` | La tasa contraída está entre la bruta y la media de la posición |
+| `assert_percentiles_are_valid` | Percentiles estrictamente entre 0 y 100, de media 50, y solo con 450 minutos o más |
+| `assert_espn_team_minutes_in_range` | Lo mismo que el primero, con los minutos calculados de ESPN |
+| `assert_espn_goals_match_score` | Goles de los jugadores de ESPN + autogoles del rival = marcador |
+| `assert_espn_formation_matches_lineup` | Cada alineación de ESPN tiene once titulares y una formación cuyas líneas suman 10 |
+| `assert_espn_lf_rf_imply_front_three` | LF/RF solo aparecen junto a un F y sin pareja de delanteros |
+| `assert_espn_crosswalk_minutes_coverage` | Al menos el 90 % de los minutos de ESPN tienen jugador cruzado con Transfermarkt (hoy, 94,4 %) |
+| `assert_espn_minutes_match_sportmonks` | Los minutos de ESPN no se desvían de Sportmonks más de un 1 % en total ni 120 minutos en ningún jugador |
 
 ### Validación independiente de gold
 

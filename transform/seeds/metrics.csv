@@ -1,0 +1,20 @@
+metric_key,sort_order,source,scope,category,numerator,exposure,scale,lower_is_better,decimals,label,description
+np_goals,10,understat,campo,Finalización,np_goals,minutes,90,false,2,Goles sin penalti,Goles por 90 minutos sin contar penaltis
+npxg,11,understat,campo,Finalización,npxg,minutes,90,false,2,npxG,Goles esperados por 90 minutos sin penaltis: calidad de las ocasiones que tiene
+np_shots,12,understat,campo,Finalización,np_shots,minutes,90,false,2,Tiros,Tiros por 90 minutos sin contar penaltis
+npxg_per_shot,13,understat,campo,Finalización,npxg,np_shots,1,false,2,npxG por tiro,Calidad media de cada tiro sin contar penaltis
+finishing,14,understat,campo,Finalización,np_goals_minus_npxg,minutes,90,false,2,Goles por encima del npxG,Goles sin penalti menos npxG por 90 minutos: puntería. Es la métrica con más azar
+goals,15,espn,campo,Finalización,goals,minutes,90,false,2,Goles,Goles por 90 minutos (con penaltis)
+shots,16,espn,campo,Finalización,shots,minutes,90,false,2,Tiros,Tiros por 90 minutos (con penaltis)
+shots_on_target,17,espn,campo,Finalización,shots_on_target,minutes,90,false,2,Tiros a puerta,Tiros a puerta por 90 minutos (con penaltis)
+assists,20,ambas,campo,Creación,assists,minutes,90,false,2,Asistencias,Asistencias por 90 minutos
+xa,21,understat,campo,Creación,xa,minutes,90,false,2,xA,Asistencias esperadas por 90 minutos: calidad de las ocasiones que crea
+key_passes,22,understat,campo,Creación,key_passes,minutes,90,false,2,Pases clave,Pases que acaban en tiro de un compañero por 90 minutos
+npxg_xa,30,understat,campo,Participación,npxg_xa,minutes,90,false,2,npxG + xA,Goles esperados sin penaltis más asistencias esperadas por 90 minutos: peligro total que genera
+xg_chain,31,understat,campo,Participación,xg_chain,minutes,90,false,2,xGChain,xG de todas las jugadas de tiro en las que participa por 90 minutos
+xg_buildup,32,understat,todos,Participación,xg_buildup,minutes,90,false,2,xGBuildup,xG de las jugadas en las que participa sin dar el tiro ni el último pase por 90 minutos: construcción
+fouls_suffered,33,espn,campo,Participación,fouls_suffered,minutes,90,false,2,Faltas recibidas,Faltas recibidas por 90 minutos
+yellow_cards,40,ambas,campo,Disciplina,yellow_cards,minutes,90,true,2,Amarillas,Tarjetas amarillas por 90 minutos (menos es mejor)
+fouls_committed,41,espn,campo,Disciplina,fouls_committed,minutes,90,true,2,Faltas cometidas,Faltas cometidas por 90 minutos (menos es mejor)
+goals_prevented,50,understat,POR,Portería,keeper_goals_prevented,minutes,90,false,2,Goles evitados,npxG de los tiros que recibe menos goles sin penalti que encaja por 90 minutos. Solo sirve para comparar porteros entre sí: la media no es cero
+save_pct,51,ambas,POR,Portería,keeper_saves,keeper_sot_faced,1,false,3,% de paradas,Paradas entre tiros a puerta recibidos (sin penaltis hasta la 2025/26)

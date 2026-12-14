@@ -67,9 +67,22 @@ def test_build_current_adds_competition_season_and_snapshot(tmp_path):
     _write(snapshot / "la-liga/2026/players.csv", "player_id,player,xg\n1,A,0.5\n")
     _write(snapshot / "epl/2026/players.csv", "player_id,player,xg\n2,B,0.7\n")
 
-    out = build_current(snapshot=snapshot, out_dir=tmp_path / "silver")
+    out = build_current(snapshots=[snapshot], out_dir=tmp_path / "silver")
     df = pl.read_parquet(out["players"]).sort("player_id")
 
     assert df["competition"].to_list() == ["la-liga", "epl"]
     assert df["season"].to_list() == [2026, 2026]
     assert df["snapshot_date"].to_list() == [date(2026, 12, 2)] * 2
+
+
+def test_build_current_keeps_every_snapshot(tmp_path):
+    for day, xg in (("2026-12-02", "0.5"), ("2026-12-09", "0.9")):
+        _write(tmp_path / day / "la-liga/2026/players.csv", f"player_id,player,xg\n1,A,{xg}\n")
+
+    out = build_current(
+        snapshots=[tmp_path / "2026-12-02", tmp_path / "2026-12-09"], out_dir=tmp_path / "silver"
+    )
+    df = pl.read_parquet(out["players"]).sort("snapshot_date")
+
+    assert df["snapshot_date"].to_list() == [date(2026, 12, 2), date(2026, 12, 9)]
+    assert df["xg"].to_list() == [0.5, 0.9]

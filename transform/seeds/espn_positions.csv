@@ -1,0 +1,27 @@
+position_code,position_group,depends_on_formation,description
+G,POR,false,Portero
+CD,DFC,false,Central (en el medio de una línea de tres)
+CD-L,DFC,false,Central izquierdo
+CD-R,DFC,false,Central derecho
+SW,DFC,true,"Central; si la formación tiene un pivote único (3-1-4-2, 4-1-3-2) es ese pivote (MC)"
+LB,LAT,false,Lateral izquierdo
+RB,LAT,false,Lateral derecho
+LWB,LAT,false,Carrilero izquierdo
+RWB,LAT,false,Carrilero derecho
+LM,EXT,true,"Izquierda de la primera línea de medios: MC si la línea es de 2-3, EXT si es de 4-5, LAT con tres centrales"
+RM,EXT,true,"Derecha de la primera línea de medios: MC si la línea es de 2-3, EXT si es de 4-5, LAT con tres centrales"
+DM,MC,false,Mediocentro defensivo
+CM,MC,false,Mediocentro
+CM-L,MC,false,Mediocentro (izquierda)
+CM-R,MC,false,Mediocentro (derecha)
+AM,MC,false,Mediapunta
+AM-L,EXT,false,Extremo o mediapunta izquierdo
+AM-R,EXT,false,Extremo o mediapunta derecho
+LF,EXT,false,Extremo izquierdo de un tridente (siempre junto a un F)
+RF,EXT,false,Extremo derecho de un tridente (siempre junto a un F)
+F,DC,false,Delantero centro
+CF-L,DC,true,"Delantero izquierdo: DC con dos puntas, EXT con tres, MC por detrás de un único punta (3-4-2-1)"
+CF-R,DC,true,"Delantero derecho: DC con dos puntas, EXT con tres, MC por detrás de un único punta (3-4-2-1)"
+LCF,DC,true,"Delantero izquierdo: DC con dos puntas, EXT con tres, MC por detrás de un único punta"
+RCF,DC,true,"Delantero derecho: DC con dos puntas, EXT con tres, MC por detrás de un único punta (4-4-1-1)"
+SUB,,false,Empieza en el banquillo (sin posición asignada)

@@ -29,9 +29,14 @@ def silver_dir(source: str) -> Path:
     return path
 
 
+def all_bronze(source: str) -> list[Path]:
+    """Todas las carpetas de extracción (por fecha) de una fuente, de la más antigua a la última."""
+    return sorted(p for p in (DATA_DIR / "bronze" / source).glob("????-??-??") if p.is_dir())
+
+
 def latest_bronze(source: str) -> Path:
     """Última carpeta de extracción (por fecha) de una fuente."""
-    days = sorted(p for p in (DATA_DIR / "bronze" / source).glob("????-??-??") if p.is_dir())
+    days = all_bronze(source)
     if not days:
         raise FileNotFoundError(
             f"No hay datos en bronze para '{source}'. Ejecuta antes la ingesta."

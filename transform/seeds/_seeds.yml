@@ -41,3 +41,66 @@ seeds:
           - accepted_values:
               arguments:
                 values: [POR, DFC, LAT, MC, EXT, DC]
+
+  - name: espn_positions
+    description: >
+      Casilla de ESPN en la alineación de cada partido → grupo posicional por defecto.
+      ESPN da la casilla dentro de la formación, no el puesto: las casillas con
+      depends_on_formation = true (LM/RM, SW y las parejas de delanteros) cambian de
+      grupo según las líneas de la formación (regla en fct_player_match_espn,
+      contrastada con las posiciones de Understat 2025/26 de los mismos jugadores).
+    config:
+      column_types:
+        position_code: varchar
+        position_group: varchar
+        depends_on_formation: boolean
+        description: varchar
+    columns:
+      - name: position_code
+        data_tests: [unique, not_null]
+      - name: position_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [POR, DFC, LAT, MC, EXT, DC]
+
+  - name: metrics
+    description: >
+      Catálogo de métricas: única definición de cada una. Una métrica es
+      scale · numerator / exposure (90 · goles / minutos, o 1 · paradas / tiros a puerta).
+      source dice qué fuente la tiene; scope, si es de jugadores de campo, de porteros
+      (POR) o de todos. De aquí salen la contracción, los percentiles y los textos de la web.
+    config:
+      column_types:
+        metric_key: varchar
+        sort_order: integer
+        source: varchar
+        scope: varchar
+        category: varchar
+        numerator: varchar
+        exposure: varchar
+        scale: double
+        lower_is_better: boolean
+        decimals: integer
+        label: varchar
+        description: varchar
+    columns:
+      - name: metric_key
+        data_tests: [unique, not_null]
+      - name: sort_order
+        data_tests: [unique, not_null]
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [understat, espn, ambas]
+      - name: scope
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [campo, POR, todos]
+      - name: exposure
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [minutes, np_shots, keeper_sot_faced]

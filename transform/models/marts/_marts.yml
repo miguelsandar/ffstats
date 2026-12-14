@@ -38,6 +38,8 @@ models:
         data_tests: [unique, not_null]
       - name: tm_player_id
         data_tests: [unique]
+      - name: espn_player_id
+        data_tests: [unique]
       - name: player_name
         data_tests: [not_null]
       - name: crosswalk_status
@@ -45,6 +47,11 @@ models:
           - accepted_values:
               arguments:
                 values: [ok, pocos_partidos, duplicado_understat, dudoso, conflicto, sin_cruce]
+      - name: espn_crosswalk_method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [fecha_y_nombre, fecha_aprox_y_nombre, fecha_nombre_club, nombre_club, sin_cruce]
 
   - name: dim_player_history
     description: >
@@ -109,6 +116,58 @@ models:
       - name: minutes
         data_tests: [not_null]
 
+  - name: fct_player_match_espn
+    description: >
+      Grano jugador × partido de ESPN (temporada en curso), solo quien ha jugado.
+      Minutos calculados a partir de titularidad, cambios y rojas. Sin xG.
+      position_group sale de la casilla y de las líneas de la formación (titulares);
+      los suplentes no tienen posición, como en Understat.
+    columns:
+      - name: player_match_key
+        data_tests: [unique, not_null]
+      - name: player_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_key
+      - name: club_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_club')
+                field: club_id
+      - name: season
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_season')
+                field: season
+      - name: position_group
+        data_tests:
+          - not_null:
+              config:
+                where: is_starter
+          - accepted_values:
+              arguments:
+                values: [POR, DFC, LAT, MC, EXT, DC]
+
+  - name: fct_player_season_sportmonks
+    description: >
+      Foto de la temporada 2026/27 según Sportmonks (xGTables, 2 de diciembre de 2026):
+      minutos, goles y xG de un modelo distinto al de Understat. No se actualiza.
+    columns:
+      - name: player_snapshot_key
+        data_tests: [unique, not_null]
+      - name: player_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_key
+
   - name: fct_shot
     description: Grano tiro (sin autogoles), con distancia y ángulo en metros y grados.
     columns:
@@ -125,15 +184,71 @@ models:
         data_tests: [not_null]
 
   - name: fct_player_season
-    description: Grano jugador × temporada × liga × club, agregado desde fct_player_match.
+    description: >
+      Grano jugador × temporada × liga × club. Hecho conformado: Understat hasta la
+      2025/26 y ESPN en la temporada en curso (stats_source).
     columns:
       - name: player_season_key
         data_tests: [unique, not_null]
+      - name: stats_source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [understat, espn]
       - name: position_group
         data_tests:
           - accepted_values:
               arguments:
                 values: [POR, DFC, LAT, MC, EXT, DC]
+
+  - name: agg_player_season
+    description: >
+      Grano jugador × temporada, con todos sus clubes y ligas sumados. club_id y
+      league_key son los del club con más minutos.
+    columns:
+      - name: player_season_total_key
+        data_tests: [unique, not_null]
+      - name: player_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_key
+      - name: club_id
+        data_tests: [not_null]
+      - name: league_key
+        data_tests: [not_null]
+
+  - name: metric_credibility
+    description: >
+      Minutos de credibilidad (κ) de cada métrica y posición, estimados con las dos
+      mitades de cada temporada de jugador. Nulo = los datos no distinguen jugadores.
+    columns:
+      - name: credibility_key
+        data_tests: [unique, not_null]
+      - name: metric_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('metrics')
+                field: metric_key
+
+  - name: fct_player_season_metric
+    description: >
+      Grano jugador × temporada × métrica: tasa bruta, tasa contraída, fiabilidad y
+      percentiles en su posición (solo con 450 minutos o más).
+    columns:
+      - name: player_season_metric_key
+        data_tests: [unique, not_null]
+      - name: value_shrunk
+        data_tests: [not_null]
+      - name: metric_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('metrics')
+                field: metric_key
 
   # ---------------------------------------------------------------------- marts
   - name: mart_player_season_stats
@@ -144,4 +259,16 @@ models:
       - name: player_season_key
         data_tests: [unique, not_null]
       - name: player_name
+        data_tests: [not_null]
+
+  - name: mart_player_season
+    description: >
+      Tabla de la web: jugador × temporada (todos sus clubes) con datos descriptivos,
+      totales y valor de mercado. Las métricas están en fct_player_season_metric.
+    columns:
+      - name: player_season_total_key
+        data_tests: [unique, not_null]
+      - name: player_name
+        data_tests: [not_null]
+      - name: club_name
         data_tests: [not_null]

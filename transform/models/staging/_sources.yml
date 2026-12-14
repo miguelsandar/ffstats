@@ -26,13 +26,41 @@ sources:
       - name: player_valuations
 
   - name: crosswalk
-    description: Equivalencias Understat ↔ Transfermarkt (ver docs/cruce-identidades.md).
+    description: >
+      Equivalencias de ids entre fuentes (docs/cruce-identidades.md): Understat ↔
+      Transfermarkt (2017-2026) y ESPN/Sportmonks ↔ Transfermarkt (temporada en curso).
     config:
       external_location: "{{ env_var('FFSTATS_DATA_DIR', '../data') }}/silver/crosswalk/{name}.parquet"
     tables:
       - name: players
       - name: games
       - name: clubs
+      - name: espn_players
+      - name: espn_clubs
+      - name: sportmonks_players
+      - name: sportmonks_clubs
+
+  - name: espn
+    description: >
+      ESPN, temporada en curso: plantillas semanales (players, teams) y partidos
+      terminados (matches, player_matches) con minutos calculados.
+    config:
+      external_location: "{{ env_var('FFSTATS_DATA_DIR', '../data') }}/silver/espn/{name}.parquet"
+    tables:
+      - name: players
+      - name: teams
+      - name: matches
+      - name: player_matches
+
+  - name: sportmonks
+    description: >
+      Foto de la temporada 2026/27 (datos de Sportmonks) bajada de xGTables el 2 de
+      diciembre de 2026, cuando su descarga estaba permitida. No se actualiza: desde
+      el 8 de diciembre xGTables pide que no se recoja de forma automática.
+    config:
+      external_location: "{{ env_var('FFSTATS_DATA_DIR', '../data') }}/silver/xgtables/current_{name}.parquet"
+    tables:
+      - name: players
 
   - name: config
     description: Registro de ligas del proyecto (config/leagues.toml exportado a Parquet).

@@ -25,10 +25,14 @@ def polite_get(client: httpx.Client, url: str, delay: float = 1.0, **kwargs) -> 
     return client.get(url, **kwargs)
 
 
-def download(client: httpx.Client, url: str, dest: Path) -> Path:
-    """Descarga un fichero por streaming. Si ya existe, no lo vuelve a bajar."""
+def download(client: httpx.Client, url: str, dest: Path, delay: float = 0.0) -> Path:
+    """Descarga un fichero por streaming. Si ya existe, no lo vuelve a bajar.
+
+    ``delay`` es la pausa previa, que solo se hace si hay que descargar de verdad.
+    """
     if dest.exists() and dest.stat().st_size > 0:
         return dest
+    time.sleep(delay)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
     with client.stream("GET", url) as resp:
@@ -40,6 +44,6 @@ def download(client: httpx.Client, url: str, dest: Path) -> Path:
     return dest
 
 
-def download_json(client: httpx.Client, url: str, dest: Path) -> Any:
+def download_json(client: httpx.Client, url: str, dest: Path, delay: float = 0.0) -> Any:
     """Descarga (o reutiliza) un JSON y lo devuelve ya parseado."""
-    return json.loads(download(client, url, dest).read_text())
+    return json.loads(download(client, url, dest, delay).read_text())

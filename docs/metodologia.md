@@ -18,18 +18,57 @@ donde $X_{isk}$ es el total de la métrica $k$ (goles, xG, pases clave…) en la
 
 Un jugador con 200 minutos y 2 goles tiene 0,9 goles/90 por pura suerte. En lugar de un corte arbitrario de minutos, cada tasa se **acerca a la media de su grupo** en proporción inversa a los minutos jugados:
 
-$$\tilde{x}_{ik} = \frac{m_i \, x^{90}_{ik} + \kappa_k \, \mu_{gk}}{m_i + \kappa_k}$$
+$$\tilde{x}_{ik} = \frac{m_i \, x^{90}_{ik} + \kappa_{gk} \, \mu_{gk}}{m_i + \kappa_{gk}}$$
 
-- $\mu_{gk}$: media del grupo de posición, ponderada por minutos.
-- $\kappa_k$: "minutos de credibilidad" de la métrica. **Se estima de los datos** por el método de los momentos: $\kappa_k = \sigma^2_{\text{ruido},k} / \sigma^2_{\text{real},k}$. La varianza observada entre jugadores se separa en ruido de muestreo (que baja con los minutos) y diferencias reales de habilidad.
+- $\mu_{gk}$: media del grupo de posición en esa temporada, ponderada por minutos.
+- $\kappa_{gk}$: "minutos de credibilidad" de la métrica en esa posición, $\kappa = \varphi / \tau^2$: ruido entre habilidad. **Se estima de los datos** por el método de los momentos, como se explica abajo.
+- $m_i / (m_i + \kappa_{gk})$ es la **fiabilidad** de la cifra, entre 0 (todo es media) y 1 (todo es suyo). La web la enseña.
 
-Las métricas que hacen las cosas más estables (tiros, toques) tendrán $\kappa$ pequeño. Las ruidosas (goles, asistencias) lo tendrán grande.
+**Cómo se estima $\kappa$.** Los partidos de cada temporada de un jugador se parten en dos mitades alternas, con tasas $x_a$ y $x_b$, minutos $m_a$ y $m_b$, y peso $h = m_a m_b / (m_a + m_b)$. La habilidad es lo que se repite entre las mitades, y el ruido lo que no:
 
-Para **proporciones** (precisión de pase, regates completados) se usa el modelo beta-binomial:
+$$\tau^2 = \frac{\sum h \, (x_a - \mu)(x_b - \mu)}{\sum h}, \qquad \varphi = \frac{\sum m \, h \, (x_a - x_b)^2}{\sum m}$$
 
-$$\tilde{p}_i = \frac{a_i + \alpha}{n_i + \alpha + \beta}$$
+La primera versión usaba la dispersión de un partido a otro (el estimador de Bühlmann-Straub, habitual en seguros), que supone que el ruido por minuto es el mismo en cualquier aparición. No lo es: en los goles de un delantero, el ruido de las apariciones de 1 a 5 minutos sale cinco veces mayor que el de los partidos casi completos (160 frente a 29), porque los minutos no cuentan el añadido. El método de las mitades no necesita ese supuesto. Se eligió comparando cuatro estimadores con el $\kappa$ que mejor predice la temporada siguiente, en las temporadas 2017/18 a 2021/22: en el peor caso comete un 4,1 % más de error que el óptimo, frente al 12,5 % del original.
 
-con $\alpha, \beta$ ajustados por momentos a la distribución del grupo.
+**Valores de $\kappa$** (minutos; Understat, 2017/18 a 2025/26):
+
+| Métrica | DFC | LAT | MC | EXT | DC |
+|---|---|---|---|---|---|
+| Tiros | 1.158 | 500 | 283 | 383 | 611 |
+| Pases clave | 1.445 | 500 | 317 | 648 | 700 |
+| npxG | 3.316 | 937 | 428 | 609 | 747 |
+| xA | 3.377 | 911 | 542 | 1.107 | 1.303 |
+| Goles sin penalti | 10.554 | 3.798 | 1.412 | 1.816 | 1.852 |
+| Asistencias | 9.761 | 3.072 | 1.779 | 3.231 | 4.132 |
+| Goles por encima del npxG | — | — | 20.927 | 17.185 | 19.624 |
+
+Con $m = \kappa$, los datos del jugador pesan la mitad: en los tiros de un centrocampista, tras unos tres partidos. La puntería ("goles por encima del npxG") es casi todo azar: una temporada de 3.000 minutos pesa un 13-15 %, y en centrales y laterales no se distingue a nadie (—, $\tau^2 \le 0$: todos reciben la media).
+
+**Proporciones** (% de paradas, npxG por tiro): la misma fórmula con tiros en vez de minutos como exposición. En el % de paradas equivale al modelo beta-binomial con $\kappa = \alpha + \beta$ y $\mu = \alpha / (\alpha + \beta)$.
+
+**Validación** (`uv run ffstats validate`):
+
+1. **Doble implementación:** $\kappa$ se calcula en SQL (dbt) y por separado en NumPy. Coinciden los 99.
+2. **Predicción fuera de muestra:** con $\kappa$ estimado solo hasta 2022/23, se usa cada tasa de 2023/24 y 2024/25 para predecir la de la temporada siguiente (jugadores con 450 minutos o más). Error cuadrático que ahorra la tasa contraída:
+
+| Métrica | Frente a la tasa bruta | Frente a la media de la posición |
+|---|---|---|
+| Tiros | 20 % | 46 % |
+| xGChain | 19 % | 40 % |
+| Pases clave | 19 % | 39 % |
+| xGBuildup | 22 % | 36 % |
+| npxG + xA | 23 % | 35 % |
+| npxG | 24 % | 31 % |
+| xA | 27 % | 29 % |
+| npxG por tiro | 33 % | 19 % |
+| Goles sin penalti | 36 % | 15 % |
+| Asistencias | 37 % | 12 % |
+| Amarillas | 35 % | 11 % |
+| Goles por encima del npxG | 53 % | 0 % |
+| Goles evitados (POR) | 57 % | −3 % |
+| % de paradas (POR) | 48 % | −4 % |
+
+Gana a la tasa bruta en los 63 casos (métrica y posición). Las tres últimas filas son un límite real: con estos datos, ni la puntería ni las paradas de una temporada dicen más de la siguiente que la media. Se muestran con su fiabilidad, pero no deberían decidir nada.
 
 Umbrales: los jugadores con $m_i \geq 450$ se muestran en la web y los que tienen $m_i \geq 900$ entrenan los modelos. Son umbrales de visualización, no de corrección: la corrección la hace la contracción.
 
@@ -37,15 +76,19 @@ Umbrales: los jugadores con $m_i \geq 450$ se muestran en la web y los que tiene
 
 $g \in \{\text{POR}, \text{DFC}, \text{LAT}, \text{MC}, \text{EXT}, \text{DC}\}$.
 
-La posición viene de la posición declarada (Transfermarkt para el detalle y Understat como respaldo). Un jugador que juega en varias puestos se asigna a la posición con más minutos, usando la posición partido a partido de `appearances` de Understat. Como validación posterior, la propia posición se puede predecir a partir de las métricas: los errores de clasificación señalan jugadores híbridos.
+La posición viene de la posición declarada (Transfermarkt para el detalle y Understat como respaldo). Un jugador que juega en varios puestos se asigna a la posición con más minutos, usando la posición partido a partido de `appearances` de Understat. Como validación posterior, la propia posición se puede predecir a partir de las métricas: los errores de clasificación señalan jugadores híbridos.
+
+**Porteros.** Understat no da métricas de portero, pero sí todos los tiros. A cada portero se le asignan los tiros sin penalti que recibió estando en el campo, y de ahí salen los *goles evitados* (npxG recibido menos goles encajados) y el *% de paradas*. El npxG de Understat está algo por encima de los goles reales, así que la media de goles evitados no es cero: solo sirve para comparar porteros entre sí.
 
 ## 4. Percentiles
 
 Dentro de cada grupo $g$ y temporada $s$, entre los jugadores con $m \geq 450$:
 
-$$P_{ik} = 100 \cdot \frac{\#\{j : \tilde{x}_{jk} < \tilde{x}_{ik}\} + \tfrac{1}{2}\#\{j \neq i : \tilde{x}_{jk} = \tilde{x}_{ik}\}}{N_g}$$
+$$P_{ik} = 100 \cdot \frac{\#\{j : \tilde{x}_{jk} < \tilde{x}_{ik}\} + \tfrac{1}{2}\#\{j : \tilde{x}_{jk} = \tilde{x}_{ik}\}}{N_g}$$
 
-Las métricas donde "menos es mejor" (faltas cometidas, balones perdidos) se invierten. Hay dos modos: percentil dentro de su liga y dentro de las 5 grandes juntas.
+El segundo término incluye al propio jugador. Si no, el peor del grupo tendría $P = 0$ y la sección 5 daría $\Phi^{-1}(0) = -\infty$. Así, $P$ queda siempre estrictamente entre 0 y 100 y su media es 50.
+
+Las métricas donde "menos es mejor" (faltas cometidas, balones perdidos) se invierten. Hay dos modos: percentil dentro de su liga y dentro de las 5 grandes juntas. Quien jugó en varios clubes cuenta una sola vez, con todo sumado, en la liga donde jugó más minutos.
 
 ## 5. Vector de estilo
 

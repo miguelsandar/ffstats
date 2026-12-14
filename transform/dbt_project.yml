@@ -13,6 +13,7 @@ vars:
   first_season: 2017      # primera temporada del archivo de Understat (2017/18)
   reference_season: 2025  # última temporada completa con xG de Understat (2025/26)
   current_season: 2026    # temporada en curso (2026/27)
+  min_minutes_percentile: 450  # por debajo no hay percentil (docs/metodologia.md, sección 2)
 
 models:
   ffstats:

@@ -6,7 +6,7 @@ Pruebas hechas el 2 de diciembre de 2026 con los scripts de `scripts/spikes/`. L
 
 | Fuente | Estado | Qué aporta de verdad |
 |---|---|---|
-| **xGTables.io** (Understat + Sportmonks) | ✅ Funciona y permite uso automatizado | **2026/27**: goles, asistencias, tiros, minutos y xG por jugador (5 grandes + competiciones UEFA). **Archivo 2017/18 a 2025/26**: datos completos de Understat por jugador y temporada, por partido y por tiro (405.363 tiros con coordenadas) |
+| **xGTables.io** (Understat + Sportmonks) | ⚠️ Archivo sí; temporada en curso ya no (desde el 8 de diciembre de 2026) | **Archivo 2017/18 a 2025/26**: datos completos de Understat por jugador y temporada, por partido y por tiro (405.363 tiros con coordenadas). **2026/27** (Sportmonks): solo la foto bajada el 2 de diciembre, cuando estaba permitido |
 | **Transfermarkt datasets** | ⚠️ Congelado el 6 de julio de 2026 | Hasta 2025/26 completa: plantillas, posiciones, edades, partidos y valores de mercado (hasta junio de 2026). **Nada de 2026/27** |
 | **StatsBomb Open Data** | ✅ Funciona | 4.235 partidos, unos **15 millones de eventos**, 16 GB de JSON (12,8 de eventos y 3,2 de datos 360) |
 | **ESPN** (API pública no documentada) | ✅ Funciona | 2026/27 en las **10 ligas**, incluidas Segunda y Championship. Estadísticas básicas por jugador y partido |
@@ -27,6 +27,10 @@ Pruebas hechas el 2 de diciembre de 2026 con los scripts de `scripts/spikes/`. L
   - `appearances.csv`: lo mismo, partido a partido.
   - `shots.csv`: coordenadas x/y, xG de Understat, situación, tipo de tiro, asistente y acción previa.
 - ⚠️ El xG de 2026/27 (Sportmonks) y el del archivo (Understat) son **modelos distintos**: no se comparan directamente.
+- **Cambio del 8 de diciembre de 2026.** xGTables cambió sus condiciones: los datos de 2026/27 ya no se pueden descargar y pide que no se recojan de forma automática. El directorio `/data/index.json` devuelve 404. El archivo de Understat sigue disponible. En consecuencia:
+  - el pipeline ya no descarga la temporada en curso de xGTables, solo el archivo;
+  - la foto del 2 de diciembre (bajada cuando estaba permitido) se conserva congelada y se usa en local para validar los minutos y goles de ESPN ([cruce-identidades.md](cruce-identidades.md#temporada-en-curso-202627));
+  - antes de mostrar cifras de Sportmonks en la web pública hay que revisar su licencia (fase 2): son datos comerciales.
 
 ### Transfermarkt datasets
 
@@ -46,7 +50,9 @@ El autor anunció que el scraper dejó de funcionar a mediados de julio de 2026 
 
 ### ESPN
 
-- Responde para la temporada 2026/27 en las 10 ligas del registro.
+- Responde para la temporada 2026/27 en las 10 ligas del registro. Desde el 8 de diciembre de 2026 es la **fuente principal de la temporada en curso**.
+- Endpoints usados: `teams` y `teams/{id}/roster` (plantillas, con fecha de nacimiento y nacionalidad), `scoreboard?dates=AAAAMM` (partidos de un mes; los rangos de fechas dan 400) y `summary?event={id}` (alineación, formación, cambios, tarjetas y estadísticas de cada partido).
+- Los minutos no vienen dados: se calculan con titularidad, cambios y rojas (validados contra Sportmonks: error total del 0,08 %).
 - Estadísticas por jugador y partido: apariciones, goles, asistencias, tiros, tiros a puerta, faltas cometidas y recibidas, fueras de juego, tarjetas, paradas, goles encajados y tiros recibidos. Incluye titularidad y cambios.
 - No tiene xG, pases ni acciones defensivas.
 - Es una API **no documentada**: sin garantía de estabilidad y con condiciones de uso poco claras. Usarla poco, con caché y solo para el proyecto personal.
@@ -86,7 +92,7 @@ Consultadas el 2 de diciembre de 2026. La web de API-Football bloquea la lectura
 
 1. **Ninguna fuente gratuita da métricas defensivas y de pase de 2025/26 ni de 2026/27.** API-Football las da gratis solo de 2022/23 a 2024/25. Su plan Pro (19 $/mes) es la opción más barata y completa: con un solo mes se descargan 5 temporadas de 10 ligas en un día.
 2. **La temporada completa más rica es 2025/26**: Understat (vía xGTables) más Transfermarkt cubren las 5 grandes con xG, xA, xGChain, xGBuildup, pases clave, posición, edad y valor de mercado.
-3. **2026/27 se puede seguir semanalmente** con xGTables (xG, goles, asistencias, minutos) y ESPN (resto de estadísticas básicas y ligas de segundo nivel).
+3. **2026/27 se sigue semanalmente con ESPN** (minutos, goles, asistencias, tiros, faltas…), sin xG. *Actualizado el 9 de diciembre de 2026:* xGTables ya no permite recoger la temporada en curso, así que su foto del 2 de diciembre queda congelada como validación.
 4. **El laboratorio sale más rico de lo previsto**: 405.000 tiros de Understat para entrenar el modelo de xG, más 15 millones de eventos de StatsBomb.
 
 Propuesta de ajuste del plan: [PROYECTO.md, sección 3](../PROYECTO.md#3-la-realidad-de-los-datos-en-2026).

@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import tomllib
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from ffstats.paths import REPO_ROOT
 
 LEAGUES_FILE = REPO_ROOT / "config" / "leagues.toml"
+
+# Ligas que procesa el pipeline: de momento solo las 5 grandes (tier 1).
+# El tier 2 (Segunda, Championship, Portugal, Eredivisie, Bélgica) se activa en la fase 6.
+ACTIVE_MAX_TIER = 1
 
 
 @dataclass(frozen=True)
@@ -23,6 +28,16 @@ class League:
     understat: str | None = None
     xgtables: str | None = None
     statsbomb: int | None = None
+
+
+def season_of(day: date) -> int:
+    """Temporada (año de inicio) a la que pertenece una fecha: la 2026/27 va de julio a junio."""
+    return day.year if day.month >= 7 else day.year - 1
+
+
+def active_leagues() -> list[League]:
+    """Ligas que procesa el pipeline (hasta ACTIVE_MAX_TIER)."""
+    return load_leagues(max_tier=ACTIVE_MAX_TIER)
 
 
 def load_leagues(path: Path = LEAGUES_FILE, max_tier: int | None = None) -> list[League]:

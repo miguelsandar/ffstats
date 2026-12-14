@@ -22,16 +22,20 @@ uv run ruff check .     # estilo y errores
 ## Pipeline
 
 ```bash
-uv run ffstats run                    # todo: bronze → silver → cruce → gold
-uv run ffstats ingest xgtables        # solo descarga (xgtables | transfermarkt | all)
+uv run ffstats run                    # todo: bronze → silver → cruce → gold → web
+uv run ffstats ingest espn            # solo descarga (xgtables | transfermarkt | espn | all)
 uv run ffstats silver all             # solo bronze → silver
-uv run ffstats crosswalk              # cruce de ids Understat ↔ Transfermarkt
-uv run ffstats gold                   # silver → modelo en estrella (dbt) + 109 tests de calidad
+uv run ffstats crosswalk              # cruce de ids: Understat ↔ Transfermarkt y temporada en curso
+uv run ffstats gold                   # silver → modelo en estrella (dbt) + tests de calidad
+uv run ffstats validate               # prueba la corrección por minutos con temporadas reservadas
+uv run ffstats export                 # gold → JSON para la web
 ```
 
-- `data/bronze/`: ficheros tal cual llegan, guardados por fecha de extracción. El archivo de Understat se baja una sola vez porque ya no cambia.
+- `data/bronze/`: ficheros tal cual llegan, guardados por fecha de extracción. El archivo de Understat se baja una sola vez porque ya no cambia. De ESPN se guardan las plantillas de cada semana y el resumen de cada partido terminado (una sola vez: la primera ingesta hace unas 650 peticiones y cada semana unas 45).
+- Temporadas: 2017/18-2025/26 con Understat (xG por disparo); 2026/27 con ESPN (minutos, goles, tiros, sin xG). La foto de Sportmonks del 2 de diciembre de 2026 se guarda aparte como validación.
 - `data/silver/`: tablas Parquet limpias, una por tipo y fuente, más el cruce de ids.
 - `data/gold/ffstats.duckdb`: esquema en estrella (`dim_*`, `fct_*`) y tablas para la web (`mart_*`), en el esquema `gold`.
+- `data/web/`: los JSON que lee la web (jugadores por temporada y una ficha por jugador).
 
 ## Estructura
 

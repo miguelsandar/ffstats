@@ -84,3 +84,80 @@ models:
     columns:
       - name: league_key
         data_tests: [unique, not_null]
+
+  - name: stg_espn__matches
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [STATUS_FULL_TIME, STATUS_FINAL_AET, STATUS_FINAL_PEN, STATUS_FINAL]
+
+  - name: stg_espn__teams
+    columns:
+      - name: espn_team_id
+        data_tests: [unique, not_null]
+
+  - name: stg_espn__player_matches
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_espn__matches')
+                field: event_id
+      - name: espn_player_id
+        data_tests: [not_null]
+      - name: minutes
+        data_tests: [not_null]
+      - name: position_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('espn_positions')
+                field: position_code
+
+  - name: stg_crosswalk__espn_players
+    description: Cruce uno a uno ESPN → Transfermarkt (cada id aparece una sola vez).
+    columns:
+      - name: espn_player_id
+        data_tests: [unique, not_null]
+      - name: tm_player_id
+        data_tests: [unique]
+      - name: method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [fecha_y_nombre, fecha_aprox_y_nombre, fecha_nombre_club, nombre_club, sin_cruce]
+
+  - name: stg_crosswalk__espn_clubs
+    description: >
+      Club de Transfermarkt de cada equipo de ESPN: por votos de sus jugadores si el
+      voto es claro y, si no, por nombre (equipos recién ascendidos).
+    columns:
+      - name: espn_team_id
+        data_tests: [unique, not_null]
+      - name: club_id
+        data_tests: [unique, not_null]
+      - name: method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [votos, nombre, votos_debil]
+
+  - name: stg_crosswalk__sportmonks_players
+    columns:
+      - name: sm_player_id
+        data_tests: [unique, not_null]
+      - name: espn_player_id
+        data_tests: [unique, not_null]
+
+  - name: stg_crosswalk__sportmonks_clubs
+    columns:
+      - name: sm_club_id
+        data_tests: [unique, not_null]
+      - name: espn_team_id
+        data_tests: [unique, not_null]

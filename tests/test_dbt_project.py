@@ -34,15 +34,21 @@ def test_dbt_project_parses(tmp_path, monkeypatch):
     manifest = result.result
     models = {n.name for n in manifest.nodes.values() if n.resource_type == "model"}
     expected = {
+        "agg_player_season",
         "dim_player",
         "dim_player_history",
         "dim_club",
         "dim_league",
         "dim_season",
         "fct_player_match",
+        "fct_player_match_espn",
         "fct_player_season",
+        "fct_player_season_metric",
+        "fct_player_season_sportmonks",
         "fct_shot",
         "fct_team_match",
+        "mart_player_season",
         "mart_player_season_stats",
+        "metric_credibility",
     }
     assert expected <= models
