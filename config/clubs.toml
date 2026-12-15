@@ -1,0 +1,181 @@
+# Nombre en español y camiseta de cada club (clave: id de Transfermarkt).
+#
+# La web no usa escudos ni fotos: pinta cada jugador como una chapa con la camiseta de su
+# equipo. Son los colores tradicionales de local, aproximados; no los de un año concreto.
+#
+# kit:
+#   solid     lisa; el segundo color es el ribete
+#   stripes   rayas verticales          hoops     rayas horizontales
+#   halves    mitades                   diagonal  mitades en diagonal
+#   sleeves   cuerpo y mangas           band      franja horizontal en el pecho
+#   sash      banda cruzada             center    franja vertical central (3.er color: bordes)
+#   cross     cruz                      chevron   V en el pecho
+
+[clubs]
+# España
+131 = { name = "Barcelona", kit = "stripes", colors = ["#004D98", "#A50044"] }
+418 = { name = "Real Madrid", kit = "solid", colors = ["#FFFFFF", "#C5A85A"] }
+13 = { name = "Atlético de Madrid", kit = "stripes", colors = ["#CB3524", "#FFFFFF"] }
+621 = { name = "Athletic Club", kit = "stripes", colors = ["#E32219", "#FFFFFF"] }
+681 = { name = "Real Sociedad", kit = "stripes", colors = ["#0067B1", "#FFFFFF"] }
+150 = { name = "Betis", kit = "stripes", colors = ["#00954C", "#FFFFFF"] }
+368 = { name = "Sevilla", kit = "solid", colors = ["#FFFFFF", "#D81E05"] }
+1049 = { name = "Valencia", kit = "solid", colors = ["#FFFFFF", "#151515"] }
+1050 = { name = "Villarreal", kit = "solid", colors = ["#FFE667", "#005187"] }
+940 = { name = "Celta", kit = "solid", colors = ["#8AC3EE", "#E5254E"] }
+331 = { name = "Osasuna", kit = "sleeves", colors = ["#D91A21", "#0A346F"] }
+367 = { name = "Rayo Vallecano", kit = "sash", colors = ["#FFFFFF", "#E53027"] }
+714 = { name = "Espanyol", kit = "stripes", colors = ["#007FC8", "#FFFFFF"] }
+3709 = { name = "Getafe", kit = "solid", colors = ["#005999", "#FFFFFF"] }
+1108 = { name = "Alavés", kit = "stripes", colors = ["#0761AF", "#FFFFFF"] }
+1531 = { name = "Elche", kit = "band", colors = ["#FFFFFF", "#05642C"] }
+3368 = { name = "Levante", kit = "stripes", colors = ["#005CA5", "#B4053F"] }
+237 = { name = "Mallorca", kit = "solid", colors = ["#E20613", "#151515"] }
+12321 = { name = "Girona", kit = "stripes", colors = ["#CD2534", "#FFFFFF"] }
+2497 = { name = "Oviedo", kit = "solid", colors = ["#0045A7", "#FFFFFF"] }
+897 = { name = "Deportivo", kit = "stripes", colors = ["#0070B8", "#FFFFFF"] }
+1084 = { name = "Málaga", kit = "stripes", colors = ["#0099D8", "#FFFFFF"] }
+630 = { name = "Racing", kit = "solid", colors = ["#FFFFFF", "#00833E"] }
+472 = { name = "Las Palmas", kit = "solid", colors = ["#FFE400", "#0057A8"] }
+1244 = { name = "Leganés", kit = "stripes", colors = ["#0058A3", "#FFFFFF"] }
+366 = { name = "Valladolid", kit = "stripes", colors = ["#5C2D91", "#FFFFFF"] }
+3302 = { name = "Almería", kit = "stripes", colors = ["#EE1119", "#FFFFFF"] }
+2687 = { name = "Cádiz", kit = "solid", colors = ["#FDE607", "#0045A7"] }
+16795 = { name = "Granada", kit = "hoops", colors = ["#C21B2B", "#FFFFFF"] }
+1533 = { name = "Eibar", kit = "stripes", colors = ["#123F8C", "#A3123E"] }
+5358 = { name = "Huesca", kit = "stripes", colors = ["#0A4FA0", "#A01937"] }
+
+# Inglaterra
+11 = { name = "Arsenal", kit = "sleeves", colors = ["#EF0107", "#FFFFFF"] }
+405 = { name = "Aston Villa", kit = "sleeves", colors = ["#670E36", "#95BFE5"] }
+989 = { name = "Bournemouth", kit = "stripes", colors = ["#DA291C", "#151515"] }
+1148 = { name = "Brentford", kit = "stripes", colors = ["#E30613", "#FFFFFF"] }
+1237 = { name = "Brighton", kit = "stripes", colors = ["#0057B8", "#FFFFFF"] }
+631 = { name = "Chelsea", kit = "solid", colors = ["#034694", "#FFFFFF"] }
+990 = { name = "Coventry", kit = "solid", colors = ["#6CB4E8", "#FFFFFF"] }
+873 = { name = "Crystal Palace", kit = "stripes", colors = ["#1B458F", "#C4122E"] }
+29 = { name = "Everton", kit = "solid", colors = ["#003399", "#FFFFFF"] }
+931 = { name = "Fulham", kit = "solid", colors = ["#FFFFFF", "#151515"] }
+3008 = { name = "Hull City", kit = "stripes", colors = ["#F5A12D", "#151515"] }
+677 = { name = "Ipswich", kit = "sleeves", colors = ["#1F4FA3", "#FFFFFF"] }
+399 = { name = "Leeds", kit = "solid", colors = ["#FFFFFF", "#1D428A"] }
+31 = { name = "Liverpool", kit = "solid", colors = ["#C8102E", "#F6EB61"] }
+281 = { name = "Manchester City", kit = "solid", colors = ["#6CABDD", "#FFFFFF"] }
+985 = { name = "Manchester United", kit = "solid", colors = ["#DA291C", "#151515"] }
+762 = { name = "Newcastle", kit = "stripes", colors = ["#151515", "#FFFFFF"] }
+703 = { name = "Nottingham Forest", kit = "solid", colors = ["#DD0000", "#FFFFFF"] }
+289 = { name = "Sunderland", kit = "stripes", colors = ["#EB172B", "#FFFFFF"] }
+148 = { name = "Tottenham", kit = "solid", colors = ["#FFFFFF", "#132257"] }
+1132 = { name = "Burnley", kit = "sleeves", colors = ["#6C1D45", "#99D6EA"] }
+379 = { name = "West Ham", kit = "sleeves", colors = ["#7A263A", "#1BB1E7"] }
+543 = { name = "Wolves", kit = "solid", colors = ["#FDB913", "#231F20"] }
+1003 = { name = "Leicester", kit = "solid", colors = ["#003090", "#FDBE11"] }
+180 = { name = "Southampton", kit = "stripes", colors = ["#D71920", "#FFFFFF"] }
+1031 = { name = "Luton", kit = "solid", colors = ["#F78F1E", "#002D62"] }
+350 = { name = "Sheffield United", kit = "stripes", colors = ["#EE2737", "#FFFFFF"] }
+1123 = { name = "Norwich", kit = "solid", colors = ["#FFF200", "#00A650"] }
+1010 = { name = "Watford", kit = "solid", colors = ["#FBEE23", "#151515"] }
+984 = { name = "West Bromwich", kit = "stripes", colors = ["#122F67", "#FFFFFF"] }
+603 = { name = "Cardiff", kit = "solid", colors = ["#0070B5", "#FFFFFF"] }
+1110 = { name = "Huddersfield", kit = "stripes", colors = ["#0E63AD", "#FFFFFF"] }
+512 = { name = "Stoke", kit = "stripes", colors = ["#E03A3E", "#FFFFFF"] }
+2288 = { name = "Swansea", kit = "solid", colors = ["#FFFFFF", "#151515"] }
+
+# Alemania
+27 = { name = "Bayern", kit = "solid", colors = ["#DC052D", "#FFFFFF"] }
+16 = { name = "Borussia Dortmund", kit = "solid", colors = ["#FDE100", "#151515"] }
+15 = { name = "Bayer Leverkusen", kit = "solid", colors = ["#E32221", "#151515"] }
+18 = { name = "Borussia Mönchengladbach", kit = "solid", colors = ["#FFFFFF", "#00824A"] }
+167 = { name = "Augsburgo", kit = "solid", colors = ["#FFFFFF", "#BA3733"] }
+24 = { name = "Eintracht Fráncfort", kit = "stripes", colors = ["#151515", "#E1000F"] }
+3 = { name = "Colonia", kit = "solid", colors = ["#FFFFFF", "#ED1C24"] }
+60 = { name = "Friburgo", kit = "solid", colors = ["#E2001A", "#151515"] }
+41 = { name = "Hamburgo", kit = "solid", colors = ["#FFFFFF", "#0A3F86"] }
+533 = { name = "Hoffenheim", kit = "solid", colors = ["#1C63B7", "#FFFFFF"] }
+39 = { name = "Mainz", kit = "solid", colors = ["#C3141E", "#FFFFFF"] }
+127 = { name = "Paderborn", kit = "solid", colors = ["#005CA9", "#151515"] }
+23826 = { name = "RB Leipzig", kit = "solid", colors = ["#FFFFFF", "#DD0741"] }
+64 = { name = "Elversberg", kit = "solid", colors = ["#FFFFFF", "#151515"] }
+33 = { name = "Schalke", kit = "solid", colors = ["#004D9D", "#FFFFFF"] }
+89 = { name = "Union Berlin", kit = "solid", colors = ["#EB1923", "#FFFFFF"] }
+79 = { name = "Stuttgart", kit = "band", colors = ["#FFFFFF", "#E32219"] }
+86 = { name = "Werder Bremen", kit = "solid", colors = ["#1D9053", "#FFFFFF"] }
+2036 = { name = "Heidenheim", kit = "solid", colors = ["#E2001A", "#003B79"] }
+35 = { name = "St. Pauli", kit = "solid", colors = ["#5B3A29", "#FFFFFF"] }
+82 = { name = "Wolfsburgo", kit = "solid", colors = ["#65B32E", "#FFFFFF"] }
+80 = { name = "Bochum", kit = "solid", colors = ["#005CA9", "#FFFFFF"] }
+269 = { name = "Holstein Kiel", kit = "solid", colors = ["#0050A4", "#E2001A"] }
+105 = { name = "Darmstadt", kit = "solid", colors = ["#004E9E", "#FFFFFF"] }
+44 = { name = "Hertha", kit = "stripes", colors = ["#005CA9", "#FFFFFF"] }
+10 = { name = "Arminia Bielefeld", kit = "solid", colors = ["#004E95", "#151515"] }
+65 = { name = "Greuther Fürth", kit = "hoops", colors = ["#009C3A", "#FFFFFF"] }
+38 = { name = "Fortuna Düsseldorf", kit = "solid", colors = ["#E20019", "#FFFFFF"] }
+42 = { name = "Hannover", kit = "solid", colors = ["#D2001F", "#151515"] }
+4 = { name = "Núremberg", kit = "solid", colors = ["#9E1B32", "#151515"] }
+
+# Italia
+5 = { name = "Milan", kit = "stripes", colors = ["#E30613", "#151515"] }
+800 = { name = "Atalanta", kit = "stripes", colors = ["#1E71B8", "#151515"] }
+1025 = { name = "Bolonia", kit = "stripes", colors = ["#A21C26", "#1A2F48"] }
+1390 = { name = "Cagliari", kit = "halves", colors = ["#B01028", "#002350"] }
+1047 = { name = "Como", kit = "solid", colors = ["#1C4FA1", "#FFFFFF"] }
+430 = { name = "Fiorentina", kit = "solid", colors = ["#502D90", "#FFFFFF"] }
+8970 = { name = "Frosinone", kit = "solid", colors = ["#FFD300", "#0055A5"] }
+252 = { name = "Genoa", kit = "halves", colors = ["#AE1919", "#00285E"] }
+46 = { name = "Inter", kit = "stripes", colors = ["#0068A8", "#151515"] }
+506 = { name = "Juventus", kit = "stripes", colors = ["#151515", "#FFFFFF"] }
+398 = { name = "Lazio", kit = "solid", colors = ["#87D8F7", "#FFFFFF"] }
+1005 = { name = "Lecce", kit = "stripes", colors = ["#FFE600", "#D3121A"] }
+2919 = { name = "Monza", kit = "solid", colors = ["#E4002B", "#FFFFFF"] }
+6195 = { name = "Nápoles", kit = "solid", colors = ["#12A0D7", "#FFFFFF"] }
+130 = { name = "Parma", kit = "cross", colors = ["#FFFFFF", "#151515"] }
+12 = { name = "Roma", kit = "solid", colors = ["#8E1F2F", "#F0BC42"] }
+6574 = { name = "Sassuolo", kit = "stripes", colors = ["#00A752", "#151515"] }
+416 = { name = "Torino", kit = "solid", colors = ["#881F19", "#FFFFFF"] }
+410 = { name = "Udinese", kit = "stripes", colors = ["#FFFFFF", "#151515"] }
+607 = { name = "Venezia", kit = "solid", colors = ["#1F1F1F", "#F58220"] }
+2239 = { name = "Cremonese", kit = "stripes", colors = ["#D2232A", "#9BA1A8"] }
+4172 = { name = "Pisa", kit = "stripes", colors = ["#123C8C", "#151515"] }
+276 = { name = "Hellas Verona", kit = "solid", colors = ["#003F8A", "#FFE74A"] }
+749 = { name = "Empoli", kit = "solid", colors = ["#00579C", "#FFFFFF"] }
+380 = { name = "Salernitana", kit = "solid", colors = ["#7B1E2B", "#FFFFFF"] }
+1038 = { name = "Sampdoria", kit = "band", colors = ["#1B5497", "#FFFFFF"] }
+3522 = { name = "Spezia", kit = "solid", colors = ["#FFFFFF", "#151515"] }
+4171 = { name = "Benevento", kit = "stripes", colors = ["#FFD100", "#E2001A"] }
+4083 = { name = "Crotone", kit = "stripes", colors = ["#B5121B", "#0A2A5E"] }
+19 = { name = "Brescia", kit = "chevron", colors = ["#0A4DA2", "#FFFFFF"] }
+2722 = { name = "SPAL", kit = "stripes", colors = ["#7FC4E8", "#FFFFFF"] }
+862 = { name = "Chievo", kit = "solid", colors = ["#FFE500", "#1D3A8A"] }
+
+# Francia
+1420 = { name = "Angers", kit = "stripes", colors = ["#151515", "#FFFFFF"] }
+290 = { name = "Auxerre", kit = "solid", colors = ["#FFFFFF", "#0055A4"] }
+3911 = { name = "Brest", kit = "solid", colors = ["#ED1C24", "#FFFFFF"] }
+738 = { name = "Le Havre", kit = "sleeves", colors = ["#7FB6E6", "#11243F"] }
+1164 = { name = "Le Mans", kit = "solid", colors = ["#E3001B", "#F7B500"] }
+826 = { name = "Lens", kit = "stripes", colors = ["#FFE400", "#E2001A"] }
+1082 = { name = "Lille", kit = "solid", colors = ["#E01E13", "#20325F"] }
+1158 = { name = "Lorient", kit = "solid", colors = ["#F58113", "#151515"] }
+1041 = { name = "Lyon", kit = "center", colors = ["#FFFFFF", "#DA291C", "#1A3C8C"] }
+244 = { name = "Marsella", kit = "solid", colors = ["#FFFFFF", "#2FAEE0"] }
+162 = { name = "Mónaco", kit = "diagonal", colors = ["#E7121D", "#FFFFFF"] }
+417 = { name = "Niza", kit = "stripes", colors = ["#C8102E", "#151515"] }
+10004 = { name = "Paris FC", kit = "solid", colors = ["#0F2A5C", "#6DBBE7"] }
+583 = { name = "PSG", kit = "center", colors = ["#0B2F5B", "#DA291C", "#FFFFFF"] }
+273 = { name = "Rennes", kit = "solid", colors = ["#E13327", "#151515"] }
+667 = { name = "Estrasburgo", kit = "solid", colors = ["#009FE3", "#FFFFFF"] }
+415 = { name = "Toulouse", kit = "solid", colors = ["#5F259F", "#FFFFFF"] }
+1095 = { name = "Troyes", kit = "solid", colors = ["#0095D9", "#FFFFFF"] }
+347 = { name = "Metz", kit = "solid", colors = ["#6E0F12", "#FFFFFF"] }
+995 = { name = "Nantes", kit = "solid", colors = ["#FCD405", "#00843D"] }
+969 = { name = "Montpellier", kit = "solid", colors = ["#13264B", "#F26F21"] }
+1421 = { name = "Reims", kit = "sleeves", colors = ["#E4002B", "#FFFFFF"] }
+618 = { name = "Saint-Étienne", kit = "solid", colors = ["#00924A", "#FFFFFF"] }
+3524 = { name = "Clermont", kit = "solid", colors = ["#9A1B2F", "#123F8C"] }
+1147 = { name = "Ajaccio", kit = "solid", colors = ["#FFFFFF", "#E2001A"] }
+40 = { name = "Burdeos", kit = "chevron", colors = ["#001B50", "#FFFFFF"] }
+2969 = { name = "Dijon", kit = "solid", colors = ["#E4032E", "#FFFFFF"] }
+1160 = { name = "Nîmes", kit = "solid", colors = ["#C8102E", "#FFFFFF"] }
+1416 = { name = "Amiens", kit = "solid", colors = ["#FFFFFF", "#151515"] }
+1162 = { name = "Caen", kit = "stripes", colors = ["#E30613", "#004A99"] }
+855 = { name = "Guingamp", kit = "solid", colors = ["#E30613", "#151515"] }

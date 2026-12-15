@@ -1,4 +1,4 @@
-"""Carga del registro de ligas (config/leagues.toml)."""
+"""Carga de la configuración: ligas, clubes (nombre y camiseta) y países (config/*.toml)."""
 
 from __future__ import annotations
 
@@ -10,6 +10,22 @@ from pathlib import Path
 from ffstats.paths import REPO_ROOT
 
 LEAGUES_FILE = REPO_ROOT / "config" / "leagues.toml"
+CLUBS_FILE = REPO_ROOT / "config" / "clubs.toml"
+COUNTRIES_FILE = REPO_ROOT / "config" / "countries.toml"
+
+KITS = {
+    "solid",
+    "stripes",
+    "hoops",
+    "halves",
+    "diagonal",
+    "sleeves",
+    "band",
+    "sash",
+    "center",
+    "cross",
+    "chevron",
+}
 
 # Ligas que procesa el pipeline: de momento solo las 5 grandes (tier 1).
 # El tier 2 (Segunda, Championship, Portugal, Eredivisie, Bélgica) se activa en la fase 6.
@@ -48,3 +64,15 @@ def load_leagues(path: Path = LEAGUES_FILE, max_tier: int | None = None) -> list
     if max_tier is not None:
         leagues = [lg for lg in leagues if lg.tier <= max_tier]
     return leagues
+
+
+def load_clubs(path: Path = CLUBS_FILE) -> dict[str, dict]:
+    """Nombre en español y camiseta de cada club, por id de Transfermarkt."""
+    with path.open("rb") as f:
+        return tomllib.load(f)["clubs"]
+
+
+def load_countries(path: Path = COUNTRIES_FILE) -> dict[str, str]:
+    """Nombre del país en la fuente → nombre en español."""
+    with path.open("rb") as f:
+        return tomllib.load(f)["countries"]

@@ -39,6 +39,7 @@ select
     a.league_key,
     l.league_name,
     a.club_id,
+    a.club_ids,
     n.club_names[1]                                 as club_name,
     n.club_names,
     a.position_group,

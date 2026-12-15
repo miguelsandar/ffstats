@@ -2,7 +2,8 @@
 
 Salida en ``data/web/``:
 
-- ``meta.json``: temporadas, ligas, posiciones y catálogo de métricas con sus textos.
+- ``meta.json``: temporadas, ligas, posiciones, clubes (nombre y camiseta) y catálogo de
+  métricas con sus textos.
 - ``players_<temporada>.json``: todos los jugadores de una temporada, para el buscador, el
   comparador y la dispersión.
 - ``players/<id>.json``: la ficha de cada jugador, con todas sus temporadas y la evolución
@@ -27,6 +28,7 @@ from typing import Any
 
 import duckdb
 
+from ffstats.config import load_clubs, load_countries
 from ffstats.paths import DATA_DIR, gold_db
 
 WEB_DIR = DATA_DIR / "web"
@@ -38,6 +40,7 @@ POSITIONS = {
     "EXT": "Extremos",
     "DC": "Delanteros",
 }
+NEUTRAL_KIT = {"kit": "solid", "colors": ["#8A938C", "#FFFFFF"]}
 CREDITS = {
     "understat": "Understat, vía xGTables.io",
     "espn": "ESPN",
@@ -87,12 +90,22 @@ def _write(path: Path, data: Any) -> int:
     return len(text.encode())
 
 
+def club_catalogue(names: dict[str, str]) -> dict[str, dict]:
+    """Nombre en español y camiseta de cada club. Un club nuevo no rompe la exportación:
+    sale con el nombre de la fuente y camiseta gris, y se avisa."""
+    known = load_clubs()
+    missing = sorted(names.keys() - known.keys())
+    if missing:
+        print("  ⚠ Sin camiseta en config/clubs.toml:", ", ".join(names[c] for c in missing))
+    return {c: known.get(c, {"name": name, **NEUTRAL_KIT}) for c, name in names.items()}
+
+
 def season_record(row: dict[str, Any], metrics: list[str], values: dict[str, tuple]) -> dict:
     """Lo que cambia de una temporada a otra: club, edad, totales y métricas."""
     return {
         "season": row["season"],
-        "club": row["club_name"],
-        "clubs": row["club_names"],
+        "club": str(row["club_id"]),
+        "clubs": [str(c) for c in row["club_ids"]],
         "league": row["league_key"],
         "pos": row["position_group"],
         "age": row["age_at_season_start"],
@@ -121,7 +134,16 @@ def build(out_dir: Path = WEB_DIR) -> None:
         leagues = _rows(
             con, "select league_key as key, league_name as name from gold.dim_league where tier = 1"
         )
-        seasons_played = _rows(con, "select * from gold.mart_player_season order by season")
+        seasons_played = _rows(
+            con, "select * from gold.mart_player_season order by season, player_key"
+        )
+        club_names = {
+            str(c): n
+            for c, n in con.execute(
+                "select distinct c.club_id, c.club_name from gold.dim_club as c "
+                "inner join gold.fct_player_season as f using (club_id) order by c.club_id"
+            ).fetchall()
+        }
         history = _rows(
             con,
             "select player_key, valid_from, market_value_eur from gold.dim_player_history "
@@ -151,6 +173,7 @@ def build(out_dir: Path = WEB_DIR) -> None:
         "web_seasons": web_seasons,
         "leagues": leagues,
         "positions": POSITIONS,
+        "clubs": club_catalogue(club_names),
         "metrics": {
             m["metric_key"]: {
                 k: m[k] for k in ("label", "description", "category", "scope", "decimals")
@@ -161,8 +184,14 @@ def build(out_dir: Path = WEB_DIR) -> None:
     }
     _write(out_dir / "meta.json", meta)
 
+    countries = load_countries()
+    untranslated = {r["nationality"] for r in seasons_played} - countries.keys() - {None}
+    if untranslated:
+        print("  ⚠ Sin traducir en config/countries.toml:", ", ".join(sorted(untranslated)))
+
     by_player: dict[str, list[dict]] = defaultdict(list)
     for row in seasons_played:
+        row["nationality"] = countries.get(row["nationality"], row["nationality"])
         by_player[row["player_key"]].append(row)
     value_history: dict[str, list] = defaultdict(list)
     for h in history:
