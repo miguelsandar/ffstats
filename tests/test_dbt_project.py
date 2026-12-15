@@ -52,3 +52,15 @@ def test_dbt_project_parses(tmp_path, monkeypatch):
         "metric_credibility",
     }
     assert expected <= models
+
+    # La foto de Sportmonks solo existe en local: sus modelos llevan una etiqueta para
+    # poder omitirlos (src/ffstats/gold.py) y nada más depende de ellos.
+    nodes = [n for n in manifest.nodes.values() if n.resource_type == "model"]
+    tagged = {n.name for n in nodes if "sportmonks" in n.tags}
+    assert tagged == {n for n in models if "sportmonks" in n}
+    dependants = {
+        n.name
+        for n in nodes
+        if n.name not in tagged and any("sportmonks" in d for d in n.depends_on.nodes)
+    }
+    assert not dependants

@@ -1,3 +1,5 @@
+{{ config(tags=["sportmonks"]) }}
+
 -- Foto de la temporada 2026/27 según Sportmonks (xGTables, 2 de diciembre de 2026).
 -- Hecho de instantánea periódica (grano: jugador × club × fecha de la foto) que hoy
 -- solo tiene una foto, porque xGTables ya no permite recoger más. Su xG es de un

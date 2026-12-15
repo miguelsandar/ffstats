@@ -1,3 +1,5 @@
+{{ config(tags=["sportmonks"]) }}
+
 -- Totales de la temporada 2026/27 según Sportmonks, en la foto del 2 de diciembre.
 -- Su xG es de otro modelo que el de Understat: no se mezclan.
 select
