@@ -95,4 +95,4 @@ Consultadas el 2 de diciembre de 2026. La web de API-Football bloquea la lectura
 3. **2026/27 se sigue semanalmente con ESPN** (minutos, goles, asistencias, tiros, faltas…), sin xG. *Actualizado el 9 de diciembre de 2026:* xGTables ya no permite recoger la temporada en curso, así que su foto del 2 de diciembre queda congelada como validación.
 4. **El laboratorio sale más rico de lo previsto**: 405.000 tiros de Understat para entrenar el modelo de xG, más 15 millones de eventos de StatsBomb.
 
-Propuesta de ajuste del plan: [PROYECTO.md, sección 3](../PROYECTO.md#3-la-realidad-de-los-datos-en-2026).
+Propuesta de ajuste del plan: [PROYECTO.md, sección 3](PROYECTO.md#3-la-realidad-de-los-datos-en-2026).

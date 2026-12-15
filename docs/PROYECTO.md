@@ -8,7 +8,7 @@ Documento redactado el 2 de diciembre de 2026. Las decisiones ya tomadas están 
 
 ## 1. Resumen
 
-FFStats tiene dos partes (ajustadas tras la [prueba de fuentes de la fase 0](docs/fase0-fuentes.md)):
+FFStats tiene dos partes (ajustadas tras la [prueba de fuentes de la fase 0](fase0-fuentes.md)):
 
 1. **Web** con jugadores de las 5 grandes ligas:
    - **Temporada de referencia 2025/26**, la última completa y con los datos más ricos. Sobre ella se calculan los percentiles, los roles detectados automáticamente y los jugadores similares.
@@ -32,7 +32,7 @@ Todo el procesamiento ocurre fuera de línea, en un pipeline en Python y SQL que
 
 ## 3. La realidad de los datos en 2026
 
-Desde enero de 2026 **FBref ya no publica estadísticas avanzadas** (xG, pases progresivos, acciones que generan tiro…), porque Opta dejó de cedérselas. La fase 0 encontró además dos problemas: **Understat está caído** desde noviembre de 2026 y **el dataset de Transfermarkt está congelado** desde julio de 2026. El detalle está en [docs/fase0-fuentes.md](docs/fase0-fuentes.md).
+Desde enero de 2026 **FBref ya no publica estadísticas avanzadas** (xG, pases progresivos, acciones que generan tiro…), porque Opta dejó de cedérselas. La fase 0 encontró además dos problemas: **Understat está caído** desde noviembre de 2026 y **el dataset de Transfermarkt está congelado** desde julio de 2026. El detalle está en [docs/fase0-fuentes.md](fase0-fuentes.md).
 
 | Fuente | Qué aporta | Periodo | Uso en FFStats | Precauciones |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ Desde enero de 2026 **FBref ya no publica estadísticas avanzadas** (xG, pases p
 | **xGTables.io**, temporada en curso | Goles, asistencias, tiros, minutos y xG por jugador | Foto del 2 de diciembre de 2026, congelada | Validación de los minutos y goles de ESPN | Desde el 8 de diciembre de 2026 no permite recogerla de forma automática. Su xG (Sportmonks) es otro modelo. Revisar la licencia antes de publicar sus cifras (fase 2) |
 | **Transfermarkt datasets** (`dcaribou`, CC0) | Plantillas, posición, edad, partidos, **histórico de valor de mercado**, traspasos | Hasta julio de 2026 (congelado) | Identidad, posición, edad y valor en la temporada de referencia | Sin 2026/27. Solo primeras divisiones |
 | **ESPN** (API no documentada) | Por jugador y partido: alineación y formación, minutos (calculados), goles, asistencias, tiros, tiros a puerta, faltas, tarjetas, paradas | 2026/27, las 10 ligas del registro | **Fuente principal de la temporada en curso** y ligas de nivel 2 | Sin garantías: poco volumen y caché (cada partido se baja una vez) |
-| **API-Football** | Pases, pases clave, entradas, intercepciones, duelos, regates, nota | Gratis: 2022/23 a 2024/25 (100 peticiones/día). Plan Pro (19 $/mes): todas las temporadas | Métricas defensivas y de pase, 10 ligas. Pendiente de decidir (ver [tarifas](docs/fase0-fuentes.md#tarifas-de-las-alternativas-de-pago)) | Límite diario → ingesta incremental |
+| **API-Football** | Pases, pases clave, entradas, intercepciones, duelos, regates, nota | Gratis: 2022/23 a 2024/25 (100 peticiones/día). Plan Pro (19 $/mes): todas las temporadas | Métricas defensivas y de pase, 10 ligas. Pendiente de decidir (ver [tarifas](fase0-fuentes.md#tarifas-de-las-alternativas-de-pago)) | Límite diario → ingesta incremental |
 | **StatsBomb Open Data** | **Eventos** con coordenadas: 4.235 partidos, unos 15 millones de eventos, 16 GB | Torneos y temporadas pasados | Laboratorio de volumen, mapas sobre el campo | Atribución obligatoria |
 
 **Por qué 2025/26 es la temporada de referencia.** Es la última con todo: métricas avanzadas de Understat más posición, edad y valor de Transfermarkt. Los roles y la similitud necesitan métricas completas y estables, y eso hoy no existe gratis para 2026/27. Cuando se pueda (por ejemplo si API-Football lo permite), se recalcularán con la temporada en curso.
@@ -80,7 +80,7 @@ flowchart LR
     ML["ML<br/>roles · similitud · xG"]
   end
   subgraph W["Web"]
-    WEB["Next.js estático<br/>Cloudflare Pages / Vercel"]
+    WEB["Next.js estático<br/>GitHub Pages"]
     SUP[("Supabase<br/>usuarios y juegos")]
   end
   XG & TM & ES & AF & SB --> B --> S -->|dbt| G --> ML
@@ -101,9 +101,9 @@ flowchart LR
 | Exploración | Jupyter o marimo, `mplsoccer` | Prototipar análisis y gráficos de campo |
 | Orquestación | GitHub Actions (cron semanal) | Gratis. Dagster como mejora opcional |
 | Web | **Next.js + TypeScript + Tailwind** | React es el framework más pedido. Exportación estática y despliegue gratuito |
-| Gráficos | ECharts (radares, dispersión, líneas) + D3 (campo de fútbol) | Interactivos en el navegador |
+| Gráficos | SVG propio con React | Los jugadores se dibujan como chapas ([diseño](web.md)), y eso no lo da una librería. Sin dependencias que descargar |
 | Usuarios y juegos | **Supabase** (PostgreSQL + autenticación) | Plan gratuito. Ya conoces PostgreSQL |
-| Hosting | Cloudflare Pages o Vercel (Hobby), Cloudflare R2 para ficheros de datos si crecen | 0 € |
+| Hosting | **GitHub Pages**, desde la rama `gh-pages` con la web ya construida (los datos no están en el repositorio). Cloudflare Pages si se queda corto | 0 € |
 
 ### 5.1 ¿Es Python el lenguaje adecuado si "es ineficiente"?
 
@@ -115,7 +115,7 @@ Para comprobarlo con datos, la fase 5 incluye un benchmark: el mismo cálculo co
 
 ## 6. Modelo de datos (capa gold)
 
-El diseño se basa en lo visto en Almacenes y Minería de Datos: esquema en estrella, SCD tipo 2 y agregaciones OLAP. Se implementa con herramientas actuales (dbt + DuckDB) en lugar de Pentaho y Mondrian. Detalle, diagrama, tests y validación en [docs/arquitectura-datos.md](docs/arquitectura-datos.md).
+El diseño se basa en lo visto en Almacenes y Minería de Datos: esquema en estrella, SCD tipo 2 y agregaciones OLAP. Se implementa con herramientas actuales (dbt + DuckDB) en lugar de Pentaho y Mondrian. Detalle, diagrama, tests y validación en [docs/arquitectura-datos.md](arquitectura-datos.md).
 
 Implementado (fase 1):
 
@@ -156,7 +156,7 @@ Pendiente en fases posteriores:
 
 ## 8. Analítica y machine learning
 
-Todas las definiciones (fórmulas, criterios de elección y pruebas de validación) están en **[docs/metodologia.md](docs/metodologia.md)**. Principio: todo se decide con los datos y se valida con pruebas objetivas. Nada depende de opiniones.
+Todas las definiciones (fórmulas, criterios de elección y pruebas de validación) están en **[docs/metodologia.md](metodologia.md)**. Principio: todo se decide con los datos y se valida con pruebas objetivas. Nada depende de opiniones.
 
 **Métricas base.** Todo por 90 minutos, con **contracción bayesiana empírica**: las tasas de jugadores con pocos minutos se acercan a la media de su grupo, con una fuerza estimada de los propios datos. Los percentiles se calculan **dentro de cada grupo de posición** (POR, DFC, LAT, MC, EXT, DC).
 
@@ -200,10 +200,10 @@ El calendario es orientativo: inicio en diciembre de 2026, retraso previsto por 
 
 | Fase | Semanas | Entregable | Aprendes |
 |---|---|---|---|
-| **0. Base y prueba de fuentes** | 1-2 | ✅ Repo con uv/ruff/pytest/CI y registro de ligas. ✅ Prueba de 6 fuentes ([resultados](docs/fase0-fuentes.md)). ✅ API-Football probado (gratis solo de 2022 a 2024). ✅ [Metodología matemática](docs/metodologia.md). Pendiente: cuaderno exploratorio | Configuración profesional, evaluación de fuentes |
-| **1. Pipeline** | 3-6 | ✅ Ingesta a bronze y silver (Parquet) de xGTables y Transfermarkt con `uv run ffstats run`. ✅ [Cruce de identidades](docs/cruce-identidades.md) Understat ↔ Transfermarkt (99,96 % de los minutos, validado con goles al 99,5 %). ✅ [Capa gold con dbt](docs/arquitectura-datos.md): esquema en estrella, `dim_player_history` SCD2 y tests de calidad (npxG validado contra Understat: correlación 1,000). ✅ Temporada 2026/27 con ESPN: 656 partidos, minutos calculados y validados contra Sportmonks (error total 0,08 %), [cruce por fecha de nacimiento](docs/cruce-identidades.md#temporada-en-curso-202627) (94 % de los minutos). 169 tests de calidad en total | Ingeniería de datos, modelado dimensional, calidad |
-| **2. MVP web** | 7-10 | ✅ Corrección por pocos minutos y percentiles por posición, validados con temporadas reservadas ([metodología](docs/metodologia.md)), y exportación a JSON. Pendiente: buscador, ficha, comparador y dispersión **publicados**. Actualización semanal con GitHub Actions. Amigos usándola | Next.js, TypeScript, visualización, despliegue, CI/CD |
-| **3. ML: roles y similitud** | 11-14 | GMM por posición validado con pruebas objetivas ([metodología](docs/metodologia.md)) y revisión final a ciegas de los amigos, buscador de similares en la web | ML no supervisado, validación de modelos |
+| **0. Base y prueba de fuentes** | 1-2 | ✅ Repo con uv/ruff/pytest/CI y registro de ligas. ✅ Prueba de 6 fuentes ([resultados](fase0-fuentes.md)). ✅ API-Football probado (gratis solo de 2022 a 2024). ✅ [Metodología matemática](metodologia.md). Pendiente: cuaderno exploratorio | Configuración profesional, evaluación de fuentes |
+| **1. Pipeline** | 3-6 | ✅ Ingesta a bronze y silver (Parquet) de xGTables y Transfermarkt con `uv run ffstats run`. ✅ [Cruce de identidades](cruce-identidades.md) Understat ↔ Transfermarkt (99,96 % de los minutos, validado con goles al 99,5 %). ✅ [Capa gold con dbt](arquitectura-datos.md): esquema en estrella, `dim_player_history` SCD2 y tests de calidad (npxG validado contra Understat: correlación 1,000). ✅ Temporada 2026/27 con ESPN: 656 partidos, minutos calculados y validados contra Sportmonks (error total 0,08 %), [cruce por fecha de nacimiento](cruce-identidades.md#temporada-en-curso-202627) (94 % de los minutos). 169 tests de calidad en total | Ingeniería de datos, modelado dimensional, calidad |
+| **2. MVP web** | 7-10 | ✅ Corrección por pocos minutos y percentiles por posición, validados con temporadas reservadas ([metodología](metodologia.md)), y exportación a JSON. ✅ Web con mapa, buscador, ficha y comparador ([diseño](web.md)), publicada en [GitHub Pages](https://miguelsandar.github.io/ffstats/). Pendiente: actualización semanal con GitHub Actions. Amigos usándola | Next.js, TypeScript, visualización, despliegue, CI/CD |
+| **3. ML: roles y similitud** | 11-14 | GMM por posición validado con pruebas objetivas ([metodología](metodologia.md)) y revisión final a ciegas de los amigos, buscador de similares en la web | ML no supervisado, validación de modelos |
 | **4. Juegos** | 15-16 | Adivina el jugador (estático) y Duelos (Supabase + Elo) | Autenticación, Postgres gestionado, producto |
 | **5. Laboratorio StatsBomb** | 17-20 | Ingesta de los eventos, benchmark de motores, modelo xG propio, mapas en la web | Procesamiento de volumen, ML supervisado |
 | 6. Extras (opcional) | — | Draft con presupuesto, modelo de chollos con SHAP, Dagster, Spark, ligas femeninas | Lo que más te apetezca |
@@ -231,7 +231,7 @@ El calendario es orientativo: inicio en diciembre de 2026, retraso previsto por 
 - **Funcionalidades prioritarias:** buscador y comparador, jugadores similares, roles automáticos y juegos con amigos.
 - **Ligas:** las 5 grandes en el MVP. Portugal, Países Bajos, Bélgica, LaLiga Hypermotion y Championship quedan registradas como nivel 2 y se activan en la fase 6, o antes si se contrata API-Football Pro (decidido el 2 de diciembre de 2026, ver sección 3).
 - **Coste de datos:** solo fuentes gratuitas por ahora. Se pagará API-Football Pro (19 $/mes) solo si en la fase 3 se demuestra que las métricas defensivas suponen un gran salto de calidad (2 de diciembre de 2026). La comprobación es objetiva: comparar la estabilidad de roles y la autorrecuperación con y sin métricas defensivas, usando 2022/23 a 2024/25, que son gratis.
-- **Metodología:** todo definido matemáticamente y validado con pruebas objetivas sobre los datos. El criterio de los amigos no entra en el modelo ([docs/metodologia.md](docs/metodologia.md)).
+- **Metodología:** todo definido matemáticamente y validado con pruebas objetivas sobre los datos. El criterio de los amigos no entra en el modelo ([docs/metodologia.md](metodologia.md)).
 - **Temporada de referencia:** 2025/26 para roles, similitud y percentiles, y 2026/27 como temporada en curso (tras la fase 0).
 - **Por defecto, salvo cambio:** web pública gratuita, sin cuentas de usuario hasta la fase 4.
 

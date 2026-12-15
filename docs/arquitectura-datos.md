@@ -111,7 +111,7 @@ erDiagram
 
 Understat cubre hasta 2025/26 y ESPN la 2026/27. Cada fuente tiene su propio hecho de partido, con su grano y sus columnas (ESPN no tiene xG; Understat no tiene faltas ni tiros a puerta). `fct_player_season` los une con `union all by name` en un solo hecho **conformado** (mismas dimensiones y mismas medidas donde existen) y anota de dónde sale cada fila en `stats_source` (`understat` o `espn`). Así la web consulta una sola tabla y sabe qué métricas tiene cada temporada.
 
-La foto de Sportmonks (2 de diciembre de 2026) es un hecho de **instantánea periódica** aparte, `fct_player_season_sportmonks`: su xG es de otro modelo y no se mezcla con el de Understat.
+La foto de Sportmonks (2 de diciembre de 2026) es un hecho de **instantánea periódica** aparte, `fct_player_season_sportmonks`: su xG es de otro modelo y no se mezcla con el de Understat. Solo existe en local, porque xGTables ya no permite descargarla: si falta, `ffstats gold` omite sus modelos y sus tests (etiqueta `sportmonks` en dbt) y el resto se construye igual. Nada de lo que se publica sale de ella.
 
 **Posiciones de ESPN.** ESPN no da el puesto, sino la casilla dentro de la formación, y su significado depende de la formación, que ESPN también da (`4-2-3-1`). En un 4-2-3-1, `LM`/`RM` son el doble pivote; en un 4-4-2, los interiores de banda; con tres centrales, los carrileros. `fct_player_match_espn` lee las líneas de la formación:
 
@@ -136,9 +136,9 @@ Cada regla sale de cruzar casilla y formación con la posición de Understat 202
 
 | Fichero | Contenido | Tamaño |
 |---|---|---|
-| `meta.json` | Temporadas, ligas, posiciones y catálogo de métricas | 7 KB |
+| `meta.json` | Temporadas, ligas, posiciones, clubes (nombre y camiseta) y catálogo de métricas | 19 KB |
 | `players_2025.json`, `players_2026.json` | Todos los jugadores de la temporada, para buscador, comparador y dispersión | 1,7 y 1,1 MB (0,4 MB comprimido el de 2025) |
-| `players/<id>.json` | La ficha de cada jugador: todas sus temporadas y su valor de mercado | 3.336 ficheros, 9,2 MB en total |
+| `players/<id>.json` | La ficha de cada jugador: todas sus temporadas y su valor de mercado | 3.336 ficheros, 9 MB en total |
 
 ### SCD tipo 2: `dim_player_history`
 
