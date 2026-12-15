@@ -25,7 +25,7 @@ export default function MethodPage() {
           <section>
             <h2>Con pocos minutos, manda la media</h2>
             <p>
-              Quien juega dos minutos y marca un gol lleva 45 por partido, y no significa nada. La cifra corregida mezcla lo que hizo el jugador con la media de su puesto: con
+              Quien juega dos minutos y marca lleva 45 goles por partido. Ni Haaland. Y no significa nada. La cifra corregida mezcla lo que hizo el jugador con la media de su puesto: con
               pocos minutos pesa más la media, y con muchos pesa más él.
             </p>
             <p>
@@ -59,7 +59,7 @@ export default function MethodPage() {
             <p>
               Nada está ajustado por equipo: un central del Barcelona toca más jugadas de ataque que
               uno de un recién ascendido. Tampoco hay datos de defensa, como robos o duelos, porque
-              la fuente no los da.
+              la fuente no los da, y no nos los vamos a inventar.
             </p>
           </section>
         </div>

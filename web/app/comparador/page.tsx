@@ -29,7 +29,8 @@ export default function ComparatorPage() {
     <div className="shell pt-10">
       <h1 className="wide text-4xl md:text-5xl">Comparador</h1>
       <p className="mt-3 mb-8 max-w-[60ch] text-ink-2">
-        Pon hasta cuatro jugadores en la misma tira. Temporada {referenceSeason.label}.
+        Pon hasta cuatro jugadores en la misma tira y zanjad el debate del grupo (o empezad otro).
+        Temporada {referenceSeason.label}.
       </p>
       <Suspense fallback={<div className="h-[40rem]" />}>
         <Comparator

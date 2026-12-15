@@ -127,7 +127,7 @@ export default async function PlayerPage({ params }: Props) {
             <ValueChart history={player.value_history} club={club} />
             <details className="mt-3">
               <summary className="w-fit rounded-sm font-medium underline decoration-data decoration-2 underline-offset-4">
-                Ver todas las tasaciones
+                Ver todo su historial de mercado
               </summary>
               <table className="nums mt-3">
                 <tbody>
@@ -181,7 +181,7 @@ export default async function PlayerPage({ params }: Props) {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-sm text-ink-2">Solo cuenta la liga, y solo en las cinco grandes desde 2017.</p>
+          <p className="mt-4 text-sm text-ink-2">Solo liga, ni copas ni Europa, y solo en las cinco grandes desde 2017.</p>
         </section>
       </div>
     </>

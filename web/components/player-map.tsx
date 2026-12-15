@@ -228,7 +228,7 @@ export function PlayerMap({ season, metrics, meta }: {
               value={club}
               onChange={(e) => setQuery({ equipo: e.target.value })}
             >
-              <option value="">Ninguno</option>
+              <option value="">Sin resaltar</option>
               {groups.map((g) => (
                 <optgroup key={g.key} label={g.name}>
                   {g.clubs.map((c) => (
@@ -259,7 +259,7 @@ export function PlayerMap({ season, metrics, meta }: {
       >
         {!chart && (
           <p className="absolute inset-0 grid place-items-center text-chalk-2">
-            {failed ? "No se han podido cargar los datos. Recarga la página." : "Colocando las chapas…"}
+            {failed ? "No se han podido cargar los datos: el balón se ha ido a la grada. Recarga la página y sacamos de nuevo." : "Colocando las chapas…"}
           </p>
         )}
         {chart && (

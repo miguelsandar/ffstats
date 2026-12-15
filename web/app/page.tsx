@@ -8,11 +8,10 @@ export default function Home() {
   return (
     <div className="felt">
       <div className="shell pt-6 pb-12 md:pt-8">
-        <h1 className="wide text-[clamp(2.2rem,5vw,3.5rem)]">Cada jugador, una chapa</h1>
+        <h1 className="wide text-[clamp(2.2rem,5vw,3.5rem)]">¿Quién la está rompiendo?</h1>
         <p className="mt-3 max-w-[64ch] text-chalk-2 lg:max-w-none lg:text-lg">
-          {formatInt(players.players.length)} jugadores de las cinco grandes ligas en la{" "}
-          {referenceSeason.label}, colocados por lo que hicieron en el campo. Pulsa una chapa para
-          abrir su ficha.
+          {formatInt(players.players.length)} jugadores de la {referenceSeason.label}, cada uno donde lo
+          ponen sus números y no su camiseta. Toca una chapa y abre su ficha.
         </p>
         <div className="mt-5">
           <Suspense fallback={<div className="h-[640px]" />}>

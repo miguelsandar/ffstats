@@ -68,7 +68,7 @@ export function SeasonPanel({ seasons, metricKeys, metrics, clubs, leagues }: {
       )}
       {rows.length > 0 && !ranked && (
         <p className="mt-3 max-w-[70ch] rounded-md bg-data-soft px-4 py-3">
-          Con menos de 450 minutos no se calcula el percentil: sería más suerte que rendimiento.
+          Con menos de 450 minutos no hay datos suficientes para darle percentil.
         </p>
       )}
 
@@ -115,10 +115,6 @@ export function SeasonPanel({ seasons, metricKeys, metrics, clubs, leagues }: {
           </ul>
         </div>
       ))}
-      <p className={`mt-4 max-w-[75ch] text-sm text-ink-2 ${rows.length ? "" : "hidden"}`}>
-        La cifra corregida se acerca a la media del puesto cuando hay pocos minutos, y es la que
-        ordena a los jugadores. La fiabilidad dice cuánto de esa cifra es suyo y no de la media.
-      </p>
     </section>
   );
 }

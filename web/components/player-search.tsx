@@ -105,9 +105,9 @@ export function PlayerSearch({ season, onPick, label, placeholder, className }: 
           {results.length === 0 && (
             <li className="px-3 py-2 text-ink-2">
               {failed
-                ? "No se han podido cargar los jugadores. Recarga la página."
+                ? "No se han podido cargar los datos: el balón se ha ido a la grada. Recarga la página y sacamos de nuevo."
                 : data
-                  ? "Nadie con ese nombre jugó esta temporada en las cinco ligas."
+                  ? "Nadie con ese nombre esta temporada. Prueba solo con el apellido."
                   : "Buscando…"}
             </li>
           )}

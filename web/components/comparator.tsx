@@ -82,9 +82,9 @@ export function Comparator({ season, metrics, meta, suggestions }: {
         </ul>
       </div>
 
-      {failed && <p className="mt-6">No se han podido cargar los jugadores. Recarga la página.</p>}
+      {failed && <p className="mt-6">No se han podido cargar los datos: el balón se ha ido a la grada. Recarga la página y sacamos de nuevo.</p>}
       {data && chosen.length < ids.length && (
-        <p className="mt-6 text-ink-2">Algún jugador del enlace no jugó esta temporada en las cinco ligas.</p>
+        <p className="mt-6 text-ink-2">Alguien del enlace no jugó esta temporada en las cinco ligas y se ha quedado fuera de la convocatoria.</p>
       )}
 
       {ids.length === 0 && (
@@ -123,8 +123,8 @@ export function Comparator({ season, metrics, meta, suggestions }: {
             </p>
             {positions.length > 1 && (
               <p className="rounded-md bg-data-soft px-4 py-3 text-ink">
-                Juegan en puestos distintos y cada uno se mide con los del suyo. Un mismo percentil
-                puede salir de cifras muy diferentes.
+                Ojo: juegan en puestos distintos y cada uno se mide con los suyos. Un 80 de central y
+                un 80 de delantero no son la misma cifra.
               </p>
             )}
             {unranked.length > 0 && (

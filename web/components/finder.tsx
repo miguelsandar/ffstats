@@ -222,7 +222,7 @@ export function Finder({ season, metrics, meta }: {
 
       <p className="mt-8 mb-3 text-ink-2" role="status">
         {failed
-          ? "No se han podido cargar los jugadores. Recarga la página."
+          ? "No se han podido cargar los datos: el balón se ha ido a la grada. Recarga la página y sacamos de nuevo."
           : !results
             ? "Cargando jugadores…"
             : results.length === 0
