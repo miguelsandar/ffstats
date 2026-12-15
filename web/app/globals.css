@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/*
+ * Idea: el juego de las chapas. Cada jugador es una chapa con la camiseta de su equipo, y los
+ * gráficos son el tapete verde donde se juega. El color fuerte lo ponen las camisetas, así que
+ * el resto son solo tres: verde tapete, tiza y un amarillo gaseosa para lo que se toca.
+ *
+ * Una sola familia, Archivo, en tres anchuras: ancha para titulares, normal para leer y
+ * estrecha para tablas y etiquetas.
+ */
+@theme {
+  --color-*: initial;
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-data: var(--data);
+  --color-data-soft: var(--data-soft);
+  --color-felt: var(--felt);
+  --color-felt-2: var(--felt-2);
+  --color-felt-deep: var(--felt-deep);
+  --color-chalk: #f3f7ee;
+  --color-chalk-2: #bfd6c6;
+  --color-pop: #ffc928;
+  --color-pop-ink: #14231b;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --page: #f4f6f1;
+  --panel: #ffffff;
+  --ink: #14231b;
+  --ink-2: #4f5f55;
+  --line: #d4dcd2;
+  --data: #1f7a4d;
+  --data-soft: #cfe3d5;
+  --felt: #17633f;
+  --felt-2: #1a6b45;
+  --felt-deep: #0f4a2e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111a15;
+    --panel: #18231d;
+    --ink: #e8eee7;
+    --ink-2: #a3b1a8;
+    --line: #2b3930;
+    --data: #3f9e6e;
+    --data-soft: #21402f;
+    --felt: #14503a;
+    --felt-2: #165840;
+    --felt-deep: #0c3626;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1rem;
+  }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-pop);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-pop-ink);
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--color-pop);
+    color: var(--color-pop-ink);
+  }
+}
+
+@utility wide {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+@utility narrow {
+  font-stretch: 78%;
+}
+
+@utility nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+/* Tapete: bandas de césped recién cortado, muy suaves. */
+@utility felt {
+  background-color: var(--felt);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 5.5rem,
+    var(--felt-2) 5.5rem 11rem
+  );
+  color: var(--color-chalk);
+}
+
+@utility control {
+  height: 2.75rem;
+  border-radius: 0.375rem;
+  border: 1.5px solid var(--line);
+  background-color: var(--panel);
+  color: var(--ink);
+  padding-inline: 0.75rem;
+  font-size: 1rem;
+  &:hover {
+    border-color: var(--ink-2);
+  }
+}
+
+/* Las chapas resbalan por el tapete al cambiar de ejes o de filtro. */
+.slide {
+  transition:
+    transform 700ms cubic-bezier(0.12, 0.8, 0.2, 1),
+    opacity 250ms ease-out;
+}
+.lift {
+  transition: scale 140ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .lift {
+    transition: none;
+  }
+}
+.slide-x {
+  transition:
+    left 600ms cubic-bezier(0.12, 0.8, 0.2, 1),
+    width 600ms cubic-bezier(0.12, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-x {
+    transition: none;
+  }
+}
