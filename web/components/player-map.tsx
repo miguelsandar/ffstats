@@ -342,7 +342,8 @@ export function PlayerMap({ season, metrics, meta }: {
                 <use href={`#chapa-${s.player.club}`} x={-radius} y={-radius} width={radius * 2} height={radius * 2} />
               </g>
             ))}
-            {chart.labels.map(({ spot, x, y, anchor }) => (
+            {/* La chapa activa crece y taparía su nombre, que ya sale en la ficha flotante */}
+            {chart.labels.filter(({ spot }) => spot !== active).map(({ spot, x, y, anchor }) => (
               <text
                 key={spot.player.id}
                 x={x}
