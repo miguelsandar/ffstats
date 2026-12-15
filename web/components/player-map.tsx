@@ -324,13 +324,16 @@ export function PlayerMap({ season, metrics, meta }: {
               </text>
             ))}
 
-            <g className="stroke-chalk/70" strokeWidth="1.5" strokeDasharray="6 4">
-              <line x1={chart.xMedian} x2={chart.xMedian} y1={box.top} y2={box.bottom} />
-              <line x1={box.left} x2={box.right} y1={chart.yMedian} y2={chart.yMedian} />
+            {/* Las medianas resbalan con las chapas */}
+            <g className="slide" style={{ transform: `translateX(${chart.xMedian}px)` }}>
+              <line y1={box.top} y2={box.bottom} className="stroke-chalk/70" strokeWidth="1.5" strokeDasharray="6 4" />
+              <text x={6} y={box.top + 4} dominantBaseline="hanging" className="fill-chalk text-xs">
+                mediana
+              </text>
             </g>
-            <text x={chart.xMedian + 6} y={box.top + 4} dominantBaseline="hanging" className="fill-chalk text-xs">
-              mediana
-            </text>
+            <g className="slide" style={{ transform: `translateY(${chart.yMedian}px)` }}>
+              <line x1={box.left} x2={box.right} className="stroke-chalk/70" strokeWidth="1.5" strokeDasharray="6 4" />
+            </g>
 
             {chart.spots.map((s) => (
               <g
@@ -342,21 +345,24 @@ export function PlayerMap({ season, metrics, meta }: {
                 <use href={`#chapa-${s.player.club}`} x={-radius} y={-radius} width={radius * 2} height={radius * 2} />
               </g>
             ))}
-            {/* La chapa activa crece y taparía su nombre, que ya sale en la ficha flotante */}
-            {chart.labels.filter(({ spot }) => spot !== active).map(({ spot, x, y, anchor }) => (
-              <text
-                key={spot.player.id}
-                x={x}
-                y={y}
-                textAnchor={anchor}
-                dominantBaseline="central"
-                className="narrow pointer-events-none fill-chalk stroke-felt text-[13px] font-semibold"
-                strokeWidth="3"
-                paintOrder="stroke"
-              >
-                {spot.label}
-              </text>
-            ))}
+            {/* Los nombres aparecen cuando las chapas ya han llegado. La chapa activa crece y
+                taparía el suyo, que ya sale en la ficha flotante. */}
+            <g key={`${pos}-${league}-${club}-${xKey}-${yKey}`} className="settle">
+              {chart.labels.filter(({ spot }) => spot !== active).map(({ spot, x, y, anchor }) => (
+                <text
+                  key={spot.player.id}
+                  x={x}
+                  y={y}
+                  textAnchor={anchor}
+                  dominantBaseline="central"
+                  className="narrow pointer-events-none fill-chalk stroke-felt text-[13px] font-semibold"
+                  strokeWidth="3"
+                  paintOrder="stroke"
+                >
+                  {spot.label}
+                </text>
+              ))}
+            </g>
             {active && (
               <g transform={`translate(${active.x} ${active.y})`} className="pointer-events-none">
                 <circle r={radius * 1.9 + 3} className="fill-pop" />

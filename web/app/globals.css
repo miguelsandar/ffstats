@@ -141,10 +141,22 @@
 .lift {
   transition: scale 140ms ease-out;
 }
+/* Los nombres del mapa salen cuando las chapas ya han llegado a su sitio. */
+.settle {
+  animation: settle 250ms 500ms both;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .slide,
   .lift {
     transition: none;
+  }
+  .settle {
+    animation: none;
   }
 }
 .slide-x {
