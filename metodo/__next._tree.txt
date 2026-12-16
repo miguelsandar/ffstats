@@ -1,0 +1,5 @@
+:HL["/ffstats/_next/static/chunks/0ygfa_-7akt_2.css","style"]
+:HC["/",""]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"metodo","h":64,"c":"$Q2"}]]
+0:{"b":"5cfjunKxMnEAsWksm7Zht","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

@@ -1,0 +1,6 @@
+:HL["/ffstats/_next/static/chunks/0ygfa_-7akt_2.css","style"]
+:HC["/",""]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"jugador","t":"d","k":"jadon-sancho-401173","s":[]},"h":131168,"c":"$Q3"}]]
+1:[["children",{"s":"jugador","h":262208,"c":"$Q2"}]]
+0:{"b":"5cfjunKxMnEAsWksm7Zht","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
