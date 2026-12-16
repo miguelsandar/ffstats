@@ -1,20 +1,18 @@
 # FFStats
 
-[![CI](https://github.com/miguelsandar/ffstats/actions/workflows/ci.yml/badge.svg)](https://github.com/miguelsandar/ffstats/actions/workflows/ci.yml)
-
 **Every player in Europe's top five leagues as a bottle cap in their club's colours, placed on the map by what they did on the pitch.**
 
-**[Open the live site → miguelsandar.github.io/ffstats](https://miguelsandar.github.io/ffstats/)** (in Spanish)
+**[Live site →](https://miguelsandar.github.io/ffstats/)** (in Spanish)
 
 [![The FFStats map: every winger in the top five leagues as a bottle cap in their club's kit, placed by non-penalty expected goals and expected assists per 90 minutes](docs/img/map.png)](https://miguelsandar.github.io/ffstats/)
 
-FFStats is a personal, non-commercial football analytics project. A Python and SQL pipeline turns free public data into a dimensional model, corrects per-90 rates for small samples, and publishes a static website to explore the 2,691 players of the 2025/26 season.
+I built it for my group of friends, to settle football debates with numbers rather than hunches. A Python and SQL pipeline turns free public data into a dimensional model, corrects per-90 rates for small samples, and publishes a static website to explore the 2,691 players of the 2025/26 season. It is a personal, non-commercial project.
 
 <p align="center">
   <img src="docs/img/axes.gif" width="800" alt="Bottle caps sliding to their new places as the map's axes change">
 </p>
 
-## What the site does
+## Features
 
 - **Map.** Pick a position and two stats, and every cap slides to its place. Highlight a club to find its players.
 - **Finder.** Filter by position, league, age, market value, minutes and up to four percentile conditions, and sort by any column.
@@ -66,7 +64,7 @@ The shrinkage is validated on held-out seasons. When predicting next season's ra
 
 Player photos and club crests can't be used without a licence, and a stats site without faces feels cold. So FFStats borrows the bottle cap football game played on school desks. Each player is a cap painted with their club's kit (stripes, hoops, halves, sash…), and the charts are the green felt table. The caps do a job: on a profile, the number on the cap is the percentile, and in the comparator it shows the player's initials. Colour is never the only cue, the site has light and dark themes, and it respects reduced motion. More in the [design notes](docs/web.md) (Spanish).
 
-## Tech stack
+## Tech
 
 - **Data:** Python 3.12, uv, httpx, Polars, DuckDB, dbt-core with dbt-duckdb, NumPy and SciPy, RapidFuzz for name matching, pytest, ruff.
 - **Web:** Next.js 16 (static export), React 19, TypeScript, Tailwind CSS 4, hand-written SVG charts, Vitest, ESLint.
